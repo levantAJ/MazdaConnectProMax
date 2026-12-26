@@ -1,0 +1,19 @@
+CÀI ĐẶT HUD - menu trên Mazda Connect (CMU 74.00.324)
+
+CÀI
+1. USB định dạng FAT32. Xóa các gói cũ trên USB, giải nén Mazda-HUD-menu.zip ra thư mục gốc.
+   Ở gốc USB phải thấy: run.sh, hud, hud-menu, jci-autoupdate và một file tên dài đuôi .up
+2. Đỗ xe, để máy nổ, cắm USB, chờ hộp thoại "Cai dat HUD", chọn "Cai".
+3. Không rút USB cho tới khi màn hình tự khởi động lại.
+4. Chờ khoảng 1 phút, vào Applications (Ứng dụng) > Cài đặt HUD.
+
+GỠ
+Cắm lại USB đó, chọn "Go bo". Menu mất, HUD hiện đầy đủ như trước.
+Gỡ cả HUD: gỡ menu trước, rồi dùng nút Uninstall của gói HUD.
+
+NẾU HỎNG
+- HUD hoặc CarPlay lỗi: chọn "Go bo", rồi cài lại
+  ShopBack/MazdaConnect/2-HUD-chu-gan-giong/Mazda-HUD-chu-gan-giong.zip
+- Gửi các file mazda-map-hud-log.* và hud-menu-log.txt trên USB.
+
+Phần menu dựa trên mzd-connect-tpms của Đăng Khoa (dangkhoa116), giấy phép MIT.

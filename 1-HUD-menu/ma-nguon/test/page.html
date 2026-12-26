@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><pre id="out">RUNNING</pre><script>
+var ctx="Applications", other=[], origKnob=0, stockSel=[];
+window.LeftBtnCtrl=function(u,p,id,o){this.o=o;this.handleControllerEvent=function(e){return e==="right"?"giveFocusRight":"consumed"};this.cleanUp=function(){}};
+window.utility={loadCss:function(){},loadScript:function(a,b,cb){window.List2Ctrl=L2;setTimeout(cb,20)}};
+var cur=null;
+function L2(u,p,id,o){cur=this;this.o=o;this.dataList=o.dataList;this._topItem=0;this.ev=[];p.setAttribute("data-t",o.title.text1);}
+L2.prototype={handleControllerEvent:function(e){this.ev.push(e);return e==="left"?"giveFocusLeft":"consumed"},cleanUp:function(){this.dead=1},
+ setToggleValue:function(i,v){this.dataList.items[i].value=v},updateItems:function(){},
+ setCheckBox:function(i,v){this.dataList.items.forEach(function(x,j){if(x.image1==="radio"&&v)x.checked=false});this.dataList.items[i].checked=v}};
+function sys(){this._currentContext={ctxtId:"Applications"};this._contextTable={Applications:{controlProperties:{List2Ctrl:{selectCallback:function(c,a){stockSel.push(a)}}}}};
+ this._menuItemSelectCallback=function(){};this._buildApplicationsDataList=function(){return{itemCount:1,items:[{text1:"Stock"}]}}}
+var app=new sys();
+window.framework={common:{handleControllerEvent:function(){origKnob++;return "x"},_leftBtnSelectEvent:function(){origKnob++}},getAppInstance:function(){return app},getCurrentApp:function(){return "system"},getCurrCtxtId:function(){return ctx}};
+</script><script src="../pkg/hud-menu/menu.js"></script><script>
+function rows(){return cur.dataList.items.map(function(i){return i.text1+"="+(i.itemStyle==="styleOnOff"?(i.value===1?"Bat":"Tat"):i.image1?(i.checked?"*":""):(i.label1||""))+(i.disabled?" (mo)":"")})}
+function tap(t,v){var i=cur.dataList.items.filter(function(x){return x.text1===t})[0];if(!i)throw Error("no row "+t+": "+rows());if(v)i.value=v;cur.o.selectCallback(cur,i.appData,v?{additionalData:v}:{})}
+function wait(f,what){return new Promise(function(ok,no){var n=0,t=setInterval(function(){var r;try{r=f()}catch(e){}if(r){clearInterval(t);ok()}else if(++n>150){clearInterval(t);no(Error("timeout "+what+": "+(cur&&rows().join("; "))))}},50)})}
+function has(s){return function(){return rows().indexOf(s)>=0}}
+function A(c,m){if(!c)throw Error(m+": "+(cur&&rows().join("; ")))}
+var sel=function(){app._contextTable.Applications.controlProperties.List2Ctrl.selectCallback({},{appName:"hudmenu"})},layer=function(){return document.querySelector(".hudMenu")};
+(async function(){try{
+ await wait(function(){return app._buildApplicationsDataList().items.length===2},"hook");var l=app._buildApplicationsDataList();A(l.itemCount===2&&l.items[1].text1==="Cài đặt HUD","entry");
+ app._contextTable.Applications.controlProperties.List2Ctrl.selectCallback({},{appName:"x"});A(stockSel.length===1,"stock select");
+ framework.common.handleControllerEvent("cw");A(origKnob===1,"knob passthrough");
+ sel();await wait(has("Chỉ đường CarPlay=Bat"),"open");var first=rows();
+ A(first.join("|")==="Chỉ đường CarPlay=Bat|Tên đường=Bat|Chỉ hiện khi còn dưới=Luôn hiện|Giới hạn tốc độ VietMap=Bat|Cho phép chạm khi xe chạy=Bat|Ẩn cảnh báo khởi động=Bat","defaults");
+ tap("Chỉ hiện khi còn dưới");A(rows().join("|")==="Luôn hiện=*|500 m=|1 km=|2 km=|3 km=|5 km=","distances");
+ tap("1 km");await new Promise(r=>setTimeout(r,500));A(rows()[2]==="1 km=*"&&rows()[0]==="Luôn hiện=","radio");
+ framework.common.handleControllerEvent("goBack");A(rows()[2]==="Chỉ hiện khi còn dưới=1 km","back to main");A(cur.o.focussedItem===2,"focus kept");
+ tap("Chỉ đường CarPlay",2);await wait(has("Tên đường=Bat (mo)"),"grey");tap("Tên đường",2);tap("Chỉ hiện khi còn dưới");A(rows().length===6&&rows()[0].indexOf("Chỉ đường")===0,"greyed rows do nothing");
+ tap("Chỉ đường CarPlay",1);tap("Giới hạn tốc độ VietMap",2);tap("Tên đường",2);await new Promise(r=>setTimeout(r,1500));
+ A(rows().slice(0,4).join("|")==="Chỉ đường CarPlay=Bat|Tên đường=Tat|Chỉ hiện khi còn dưới=1 km|Giới hạn tốc độ VietMap=Tat","quick taps");
+ tap("Cho phép chạm khi xe chạy",2);await wait(has("Khởi động lại để áp dụng="),"pending row");
+ tap("Khởi động lại để áp dụng");A(rows().join("|")==="Để sau=|Khởi động lại ngay=","restart page");tap("Để sau");
+ tap("Cho phép chạm khi xe chạy",1);await wait(function(){return rows().length===6},"pending gone");
+ tap("Ẩn cảnh báo khởi động",2);A(has("Đang lưu...=")(),"saving");await wait(function(){return rows().length===6&&rows()[5]==="Ẩn cảnh báo khởi động=Tat"},"warn off");
+ framework.common.handleControllerEvent("left");framework.common.handleControllerEvent("right");A(origKnob===1&&cur.ev.indexOf("acceptFocusFromLeft")>0,"knob routed");
+ framework.common._leftBtnSelectEvent();A(!layer(),"closed by back");framework.common.handleControllerEvent("cw");A(origKnob===2,"knob released");
+ sel();await wait(has("Tên đường=Tat"),"reopen keeps");ctx="Home";await wait(function(){return !layer()},"closes on other screen");ctx="Applications";
+ window.HUDMENU_done="ok";document.getElementById("out").textContent="MENU OK"}catch(e){document.getElementById("out").textContent="FAIL "+e.message}})();
+</script></body></html>

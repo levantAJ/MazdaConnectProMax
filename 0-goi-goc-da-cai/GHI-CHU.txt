@@ -1,0 +1,9 @@
+CÁC GÓI GỐC ĐÃ CÀI TRÊN XE (Mazda Connect Pro, tải lại ngày 26/12/2026)
+
+1-Mo-cam-ung      https://drive.google.com/file/d/11oHfrMM4fnNjIvPIxDyqz0w4SJW5z0Pk/view
+2-HUD             https://drive.google.com/file/d/1hUSln0iB4PRt-zTL2goId-_yj13uNPQZ/view
+3-An-canh-bao     https://drive.google.com/file/d/1--haYNeDtakMnKB1K5v27pm_Al9ymQNY/view
+4-CPU-Optimizer   https://drive.google.com/file/d/15mF4VDPB5guFAmRbWAFXH9BkhVwo9fdB/view   (cài sau cùng)
+
+- Mỗi lần chỉ giải nén MỘT gói ra gốc USB. Các gói đều có file run.sh nên sẽ ghi đè lên nhau.
+- Cài lại gói 2-HUD sẽ thay phần HUD của menu bằng bản gốc, khi đó cài đặt HUD trong menu không còn tác dụng.
