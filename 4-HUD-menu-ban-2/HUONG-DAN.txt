@@ -1,0 +1,33 @@
+CÀI ĐẶT HUD - BẢN 2 (CMU 74.00.324)
+Bản này thay cho bản 1. Đang có bản 1 trên xe thì cài đè lên, không cần gỡ.
+Các gói Mazda Connect Pro đã cài (chạm khi chạy, HUD, ẩn cảnh báo, CPU Optimizer) cũng để nguyên, không cần gỡ.
+
+CÀI
+1. USB định dạng FAT32. Xóa các gói cũ trên USB, giải nén Mazda-HUD-menu-2.zip ra thư mục gốc.
+   Ở gốc USB phải thấy: run.sh, hud, hud-menu, jci-autoupdate và một file tên dài đuôi .up
+2. Đỗ xe, để máy nổ, cắm USB, chờ hộp thoại "Cai dat mo rong", chọn "Cai".
+3. Không rút USB cho tới khi màn hình tự khởi động lại.
+4. Chờ khoảng 1 phút, vào Applications (Ứng dụng) > Cài đặt mở rộng.
+
+TRONG MENU
+- Cài đặt HUD: chế độ, chế độ đô thị, chế độ cao tốc, tắt toàn bộ mod HUD.
+  Mỗi chế độ có: Tên đường, Rút gọn tên đường, Chỉ hiện khi còn dưới (khoảng cách).
+  Chỉ đường CarPlay và biển giới hạn tốc độ VietMap luôn bật, chỉ tắt khi chọn "Tắt toàn bộ mod HUD".
+- Cho phép chạm khi xe chạy: đổi xong phải chọn "Khởi động lại để áp dụng".
+- Ẩn cảnh báo khởi động.
+
+CHẾ ĐỘ AUTO
+- Đổi sang Cao tốc: biển từ 80 km/h trở lên và xe chạy từ 70 km/h, liên tục khoảng 20 giây.
+- Về Đô thị: biển từ 60 km/h trở xuống và xe chạy dưới 80 km/h, khoảng 20 giây.
+- Không có biển từ VietMap: chạy từ 80 km/h là Cao tốc; dưới 50 km/h trong 3 phút là Đô thị.
+
+GỠ
+Cắm lại USB đó, chọn "Go bo". Menu mất, HUD hiện đầy đủ như trước.
+Gỡ cả HUD, theo đúng thứ tự: gỡ menu, chọn Disable trong CPU Optimizer (nếu đã cài), rồi Uninstall trong gói HUD.
+
+NẾU HỎNG
+- HUD hoặc CarPlay lỗi: chọn "Go bo", rồi cài lại
+  ShopBack/MazdaConnect/2-HUD-chu-gan-giong/Mazda-HUD-chu-gan-giong.zip
+- Gửi các file mazda-map-hud-log.* và hud-menu-log.txt trên USB.
+
+Phần menu dựa trên mzd-connect-tpms của Đăng Khoa (dangkhoa116), giấy phép MIT.

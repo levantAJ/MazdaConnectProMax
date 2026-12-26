@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><pre id="out">RUNNING</pre><script>
+var ctx="Applications", other=[], origKnob=0, stockSel=[];
+window.LeftBtnCtrl=function(u,p,id,o){this.o=o;this.handleControllerEvent=function(e){return e==="right"?"giveFocusRight":"consumed"};this.cleanUp=function(){}};
+window.utility={loadCss:function(){},loadScript:function(a,b,cb){window.List2Ctrl=L2;setTimeout(cb,20)}};
+var cur=null;
+function L2(u,p,id,o){cur=this;this.o=o;this.dataList=o.dataList;this._topItem=0;this.ev=[];p.setAttribute("data-t",o.title.text1);}
+L2.prototype={handleControllerEvent:function(e){this.ev.push(e);return e==="left"?"giveFocusLeft":"consumed"},cleanUp:function(){this.dead=1},
+ setToggleValue:function(i,v){this.dataList.items[i].value=v},updateItems:function(){},
+ setCheckBox:function(i,v){this.dataList.items.forEach(function(x,j){if(x.image1==="radio"&&v)x.checked=false});this.dataList.items[i].checked=v}};
+function sys(){this._currentContext={ctxtId:"Applications"};this._contextTable={Applications:{controlProperties:{List2Ctrl:{selectCallback:function(c,a){stockSel.push(a)}}}}};
+ this._menuItemSelectCallback=function(){};this._buildApplicationsDataList=function(){return{itemCount:1,items:[{text1:"Stock"}]}}}
+var app=new sys();
+window.framework={common:{handleControllerEvent:function(){origKnob++;return "x"},_leftBtnSelectEvent:function(){origKnob++}},getAppInstance:function(){return app},getCurrentApp:function(){return "system"},getCurrCtxtId:function(){return ctx}};
+</script><script src="../pkg/hud-menu/menu.js"></script><script>
+function rows(){return cur.dataList.items.map(function(i){return i.text1+"="+(i.itemStyle==="styleOnOff"?(i.value===1?"Bat":"Tat"):i.image1?(i.checked?"*":""):(i.label1||""))+(i.disabled?" (mo)":"")})}
+function tap(t,v){var i=cur.dataList.items.filter(function(x){return x.text1===t})[0];if(!i)throw Error("no row "+t+": "+rows());if(v)i.value=v;cur.o.selectCallback(cur,i.appData,v?{additionalData:v}:{})}
+function wait(f,what){return new Promise(function(ok,no){var n=0,t=setInterval(function(){var r;try{r=f()}catch(e){}if(r){clearInterval(t);ok()}else if(++n>150){clearInterval(t);no(Error("timeout "+what+": "+(cur&&rows().join("; "))))}},50)})}
+function has(s){return function(){return rows().indexOf(s)>=0}}
+function A(c,m){if(!c)throw Error(m+": "+(cur&&rows().join("; ")))}
+var sel=function(){app._contextTable.Applications.controlProperties.List2Ctrl.selectCallback({},{appName:"hudmenu"})},layer=function(){return document.querySelector(".hudMenu")};
+(async function(){try{
+ await wait(function(){return app._buildApplicationsDataList().items.length===2},"hook");var l=app._buildApplicationsDataList();A(l.itemCount===2&&l.items[1].text1==="Cài đặt mở rộng","entry");
+ app._contextTable.Applications.controlProperties.List2Ctrl.selectCallback({},{appName:"x"});A(stockSel.length===1,"stock select");
+ framework.common.handleControllerEvent("cw");A(origKnob===1,"knob passthrough");
+ var R=function(){return rows().join("|")},Z=function(m){return new Promise(function(r){setTimeout(r,m)})},B=function(){framework.common.handleControllerEvent("goBack")};
+ var M="Cài đặt HUD=|Cho phép chạm khi xe chạy=Bat|Ẩn cảnh báo khởi động=Bat|Khởi động lại để áp dụng= (mo)",title=function(){return cur.o.title.text1};
+ sel();await wait(has("Cài đặt HUD="),"open");A(R()===M&&title()==="Cài đặt mở rộng","root");tap("Cài đặt HUD");A(title()==="Cài đặt HUD","hud title");
+ A(R()==="Chế độ=Auto (Đô thị)|Chế độ đô thị=|Chế độ cao tốc=|Tắt toàn bộ mod HUD=Tat","hud page");
+ tap("Chế độ");A(R()==="Auto=*|Đô thị=|Cao tốc=","modes");tap("Cao tốc");await Z(500);A(rows()[2]==="Cao tốc=*"&&rows()[0]==="Auto=","mode radio");B();A(rows()[0]==="Chế độ=Cao tốc","mode shown");
+ tap("Chế độ");A(cur.o.focussedItem===2,"focus on choice");tap("Auto");B();
+ tap("Chế độ cao tốc");A(R()==="Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=3 km","highway set");
+ tap("Chỉ hiện khi còn dưới");A(R()==="Luôn hiện=|200 m=|300 m=|500 m=|1 km=|2 km=|3 km=*|5 km=|10 km=","distances");tap("10 km");B();A(rows()[2]==="Chỉ hiện khi còn dưới=10 km"&&cur.o.focussedItem===2,"back to set");
+ tap("Tên đường",2);await wait(has("Rút gọn tên đường=Bat (mo)"),"grey");cur.o.selectCallback(cur,"cshort",{additionalData:2});cur.o.selectCallback(cur,"short",{additionalData:2});await Z(300);A(has("Rút gọn tên đường=Bat (mo)")(),"greyed row does nothing");
+ tap("Tên đường",1);tap("Rút gọn tên đường",2);tap("Tên đường",2);await Z(1500);A(R()==="Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","quick taps");
+ B();A(cur.o.focussedItem===2,"hud focus");tap("Chế độ đô thị");A(R()==="Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=Luôn hiện","city set untouched");B();
+ tap("Tắt toàn bộ mod HUD",1);await wait(has("Chế độ cao tốc= (mo)"),"all off");tap("Chế độ cao tốc");A(rows().length===4&&rows()[3]==="Tắt toàn bộ mod HUD=Bat","sets closed while off");tap("Tắt toàn bộ mod HUD",2);await wait(has("Chế độ cao tốc="),"all on");B();A(R()===M&&cur.o.focussedItem===0,"back to root");
+ tap("Cho phép chạm khi xe chạy",2);await wait(has("Khởi động lại để áp dụng="),"pending row");tap("Khởi động lại để áp dụng");A(R()==="Để sau=|Khởi động lại ngay=","restart page");tap("Để sau");
+ tap("Cho phép chạm khi xe chạy",1);await wait(has("Khởi động lại để áp dụng= (mo)"),"pending gone");tap("Khởi động lại để áp dụng");A(rows().length===4,"restart closed");
+ var same=cur;tap("Ẩn cảnh báo khởi động",2);await Z(1500);A(same===cur,"list not rebuilt");await wait(function(){return rows().length===4&&rows()[2]==="Ẩn cảnh báo khởi động=Tat"},"warn off");
+ framework.common.handleControllerEvent("left");framework.common.handleControllerEvent("right");A(origKnob===1&&cur.ev.indexOf("acceptFocusFromLeft")>0,"knob routed");
+ framework.common._leftBtnSelectEvent();A(!layer(),"closed by back");framework.common.handleControllerEvent("cw");A(origKnob===2,"knob released");
+ sel();A(has("Cài đặt HUD=")(),"reopen is instant");var keep=cur;await Z(500);A(keep===cur,"refresh does not rebuild");tap("Cài đặt HUD");tap("Chế độ cao tốc");A(rows()[2]==="Chỉ hiện khi còn dưới=10 km","kept");ctx="Home";await wait(function(){return !layer()},"closes on other screen");ctx="Applications";
+
+ var nodes=document.getElementsByTagName("*").length,ev0=origKnob,t0=performance.now();for(var q=0;q<300;q++){sel();tap("Cài đặt HUD");tap("Chế độ cao tốc");tap("Chỉ hiện khi còn dưới");B();B();B();B();}var ms=(performance.now()-t0)/300;
+ A(!layer(),"closed after loop");await Z(4000);A(document.getElementsByTagName("*").length===nodes,"nodes left behind: "+(document.getElementsByTagName("*").length-nodes));A(app._buildApplicationsDataList().items.length===2,"one row only");
+ window.HUDMENU_done="ok";document.getElementById("out").textContent="MENU OK"}catch(e){document.getElementById("out").textContent="FAIL "+e.message}})();
+</script></body></html>
