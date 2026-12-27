@@ -12,22 +12,45 @@ CÀI
 TRONG MENU
 - Cài đặt HUD: chế độ, chế độ đô thị, chế độ cao tốc, tắt toàn bộ mod HUD.
   Mỗi chế độ có: Tên đường, Rút gọn tên đường, Chỉ hiện khi còn dưới (khoảng cách).
-  Chỉ đường CarPlay và biển giới hạn tốc độ VietMap luôn bật, chỉ tắt khi chọn "Tắt toàn bộ mod HUD".
+  Chỉ đường CarPlay luôn bật, chỉ tắt khi chọn "Tắt toàn bộ mod HUD".
+- Nhật ký chuyến đi, Sức khỏe xe: xem bên dưới.
 - Cho phép chạm khi xe chạy: đổi xong phải chọn "Khởi động lại để áp dụng".
 - Ẩn cảnh báo khởi động.
 
-CHẾ ĐỘ AUTO
-- Đổi sang Cao tốc: biển từ 80 km/h trở lên và xe chạy từ 70 km/h, liên tục khoảng 20 giây.
-- Về Đô thị: biển từ 60 km/h trở xuống và xe chạy dưới 80 km/h, khoảng 20 giây.
-- Không có biển từ VietMap: chạy từ 80 km/h là Cao tốc; dưới 50 km/h trong 3 phút là Đô thị.
+NHẬT KÝ CHUYẾN ĐI
+- Tự ghi, không cần bật. Chỉ lưu giờ, quãng đường, thời gian và tốc độ, không lưu vị trí.
+- Dừng dưới 10 phút vẫn tính là cùng một chuyến. Chuyến dưới 300 m không lưu. Giữ 200 chuyến, menu hiện 30 chuyến mới nhất.
+- Thời gian dừng gồm kẹt xe, đèn đỏ và lúc nghỉ dưới 10 phút. Tốc độ trung bình tính cả lúc dừng.
+- Số liệu là ước tính, vì tốc độ được đọc 5 giây một lần.
+- Mức tiêu thụ và số lít xăng lấy từ máy tính của xe, là ước tính. Các dòng này tự ẩn nếu xe không trả về số liệu,
+  hoặc quãng đường xe báo lệch quá 15% so với quãng đường menu đo.
+- Tiền xăng: chọn Giá xăng trong nhật ký. Mọi chuyến đều tính theo giá đang chọn.
+- "Không rõ ngày": đồng hồ của xe chưa được đặt.
+- "Chưa đọc được tốc độ xe": gửi tôi ảnh màn hình đó.
+
+SỨC KHỎE XE
+- Mức sạc ắc quy, nhiệt độ nước làm mát, nhiệt độ ngoài trời. Tự cập nhật khoảng 5 giây một lần khi đang mở trang.
+- "Không có số liệu": xe không trả về số đó.
+- Nhắc khi ắc quy dưới: 50 % (mặc định), 60 %, 70 % hoặc Không nhắc. Hộp thoại chỉ hiện khi xe đứng yên,
+  tự tắt sau khoảng 12 giây, tối đa một lần mỗi ngày. Menu ghi "Ắc quy yếu" cho tới khi mức sạc tăng lại.
+- Lần đầu hãy xem mức sạc có hợp lý không. Nếu số rất thấp mà xe vẫn đề khỏe, chọn "Không nhắc" và báo tôi.
+
+CHẾ ĐỘ AUTO (chỉ dựa vào tốc độ xe)
+- Chạy từ 80 km/h trở lên liên tục khoảng 20 giây: chuyển sang Cao tốc.
+- Chạy dưới 50 km/h liên tục 3 phút: về Đô thị.
+
+KHÔNG CÓ BIỂN TỐC ĐỘ
+Bản này bỏ phần nhận giới hạn tốc độ từ VIETMAP LIVE. Bluetooth của xe chạy như nguyên bản.
+Hộp thoại của bộ cài HUD vẫn ghi "VietMap BLE", điều đó bình thường: phần này được chép vào xe nhưng không chạy.
 
 GỠ
-Cắm lại USB đó, chọn "Go bo". Menu mất, HUD hiện đầy đủ như trước.
-Gỡ cả HUD, theo đúng thứ tự: gỡ menu, chọn Disable trong CPU Optimizer (nếu đã cài), rồi Uninstall trong gói HUD.
+Cắm lại USB đó, chọn "Go bo". Menu và nhật ký mất, HUD vẫn hiện chỉ đường.
+Gỡ cả HUD: dùng gói trong thư mục 5-Go-sach-HUD và làm theo hướng dẫn ở đó. Đừng dùng nút Uninstall của gói HUD gốc, nó sẽ báo lỗi.
 
 NẾU HỎNG
 - HUD hoặc CarPlay lỗi: chọn "Go bo", rồi cài lại
   ShopBack/MazdaConnect/2-HUD-chu-gan-giong/Mazda-HUD-chu-gan-giong.zip
 - Gửi các file mazda-map-hud-log.* và hud-menu-log.txt trên USB.
+- Số liệu nhật ký hoặc xăng sai: cắm USB cài đặt, chọn "Huy", rồi gửi hud-menu-log.txt. File này có 5 chuyến gần nhất.
 
 Phần menu dựa trên mzd-connect-tpms của Đăng Khoa (dangkhoa116), giấy phép MIT.

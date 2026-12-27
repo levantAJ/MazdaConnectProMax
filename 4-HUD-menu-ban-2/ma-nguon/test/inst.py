@@ -19,7 +19,7 @@ def go(a,code=0):
 L=open('usb/hud-menu/loader.js').read(); O='/* tpms-loader begin */\nvar a=1;\n/* tpms-loader end */\n'
 for h in(None,O,O+'x=2;'):
     fresh(h); go('--install'); base=(h or '')+('\n' if h and not h.endswith('\n') else ''); assert rd(H)==base+L
-    assert rd(M+'/hud.cfg')=='v2 A 11110 00000 11110 03000\n' and rd('/log')=='hud --install\nreboot\n' and os.stat(T+M+'/hud.cfg').st_mode&0o777==0o644
+    assert rd(M+'/hud.cfg')=='v2 A 11100 00000 11100 03000\n' and rd('/log')=='hud --install\nreboot\n' and os.stat(T+M+'/hud.cfg').st_mode&0o777==0o644
     open(T+M+'/hud.cfg','w').write('n=0 r=1 d=500 s=1\n'); go('--install'); assert rd(H)==base+L and rd(M+'/hud.cfg')=='n=0 r=1 d=500 s=1\n'
     assert not [f for f in os.listdir(T+M) if f.endswith('.new')]
     go('--uninstall'); assert not os.path.exists(T+M) and rd(H)==(base or None)

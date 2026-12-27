@@ -37,21 +37,21 @@ if __name__=='__main__':
     live=lambda:rd('/tmp/hud-menu/hud.cfg')==rd(cfg)
     init=lambda:subprocess.run([B+'/test/lua51.py',T+'/data_persist/hud-menu/menu.lua','init'],env=env,capture_output=True)
     P=lambda **k:dict(dict(road=1,short=1,dist=0),**k)
-    d=dict(ok=True,off=0,mode='A',auto='C',c=P(),h=P(dist=3000),touch=1,warn=0,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
+    d=dict(ok=True,off=0,mode='A',auto='C',c=P(),h=P(dist=3000),touch=1,warn=0,price=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
     w('/tmp/hud-menu/auto','H\n'); d['auto']='H'
     for q in 'ch':
         for k,v in(('road',0),('short',0),('dist',200),('dist',10000)):
             d[q][k]=v; assert get(f'set.js?k={q}{k}&v={v}&id=2&_=9')==d,(q,k)
     assert live()
     for v,x in((2,'H'),(1,'C'),(0,'A')): d['mode']=x; assert get(f'set.js?k=mode&v={v}&id=2')==d
-    d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and rd(cfg)=='v2XA 10010 10000 10010 10000\n'
-    d['off']=0; assert get('set.js?k=off&v=0&id=2')==d and rd(cfg)=='v2 A 10010 10000 10010 10000\n' and os.stat(T+cfg).st_mode&0o777==0o644
+    d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and rd(cfg)=='v2XA 10000 10000 10000 10000\n'
+    d['off']=0; assert get('set.js?k=off&v=0&id=2')==d and rd(cfg)=='v2 A 10000 10000 10000 10000\n' and os.stat(T+cfg).st_mode&0o777==0o644
     w(cfg,'n=1 r=0 d=500 s=1\n'); d.update(c=P(road=0,dist=500),h=P(road=0,dist=500)); assert get('get.js?id=1')==d
-    assert rd(cfg)[0]=='n'; init(); assert rd(cfg)=='v2 A 10110 00500 10110 00500\n' and live() and get('get.js?id=1')==d
+    assert rd(cfg)[0]=='n'; init(); assert rd(cfg)=='v2 A 10100 00500 10100 00500\n' and live() and get('get.js?id=1')==d
     os.remove(T+'/tmp/hud-menu/hud.cfg'); t0=os.stat(T+cfg).st_ino; init(); assert live() and os.stat(T+cfg).st_ino==t0 and os.stat(T+'/tmp/hud-menu/hud.cfg').st_mode&0o777==0o644
-    # an older file with guidance or the sign switched off: both are on again
+    # an older file with guidance off or the sign on: guidance is on, the sign is gone
     for s in('v2 H 00001 00300 01101 05000\n','n=0 r=0 d=300 s=0\n'):
-        w(cfg,s); init(); assert live() and rd(cfg)==('v2 H 10010 00300 11110 05000\n' if s[0]=='v' else 'v2 A 10110 00300 10110 00300\n'),rd(cfg)
+        w(cfg,s); init(); assert live() and rd(cfg)==('v2 H 10000 00300 11100 05000\n' if s[0]=='v' else 'v2 A 10100 00300 10100 00300\n'),rd(cfg)
     w(cfg,'junk'); d['mode']='A'; d.update(c=P(),h=P(dist=3000)); assert get('get.js?id=1')==d
     d.update(touch=0,pending=True); assert get('set.js?k=touch&v=0&id=3')==d; assert rd(K+'bus_bcm_speed_restriction')=='enable\n'
     d.update(touch=1,pending=False); assert get('set.js?k=touch&v=1&id=3')==d
@@ -68,8 +68,35 @@ if __name__=='__main__':
     # failures are reported, with the real state
     w('/jci/scripts/set_lvds_speed_restriction_config.sh','#!/bin/sh\nexit 1\n',0o755); r=get('set.js?k=touch&v=0&id=7'); assert r['ok'] is False and r['touch']==1
     os.remove(T+'/jci/gui/apps/system/js/systemApp.js'); r=get('set.js?k=warn&v=1&id=8'); assert r['ok'] is False and r['warn'] is None
-    for bad in('set.js?k=cdist&v=700&id=1','set.js?k=croad&v=2&id=1','set.js?k=cnav&v=0&id=1','set.js?k=hspl&v=0&id=1','set.js?k=cquiet&v=1&id=1','set.js?k=mode&v=3&id=1','set.js?k=nav&v=1&id=1','set.js?k=foo&v=1&id=1','set.js?k=croad&v=1;reboot&id=1','get.js?id=1);alert(1','get.js','../etc/passwd','get.js?id=1234567890123','set.js?k=croad&v=1'):
+    for bad in('set.js?k=battery&v=55&id=1','health.js','health.js?id=1;x','set.js?k=price&v=20600&id=1','set.js?k=price&v=36000&id=1','set.js?k=cdist&v=700&id=1','set.js?k=croad&v=2&id=1','set.js?k=cnav&v=0&id=1','set.js?k=hspl&v=0&id=1','set.js?k=cquiet&v=1&id=1','set.js?k=mode&v=3&id=1','set.js?k=nav&v=1&id=1','set.js?k=foo&v=1&id=1','set.js?k=croad&v=1;reboot&id=1','get.js?id=1);alert(1','get.js','trips.js','trips.js?id=1234567890123','trips.js?id=1;x','../etc/passwd','get.js?id=1234567890123','set.js?k=croad&v=1'):
         assert req('GET /'+bad+' HTTP/1.1')==(400,''),bad
     assert req('POST /get.js?id=1 HTTP/1.1')[0]==400 and req('')[0]==400
+    # the trip log
+    N=1798250000; tr=lambda:get('trips.js?id=3&_=5'); F='/data_persist/hud-menu/'
+    assert tr()==dict(ok=True,live=False,speed=True,d7=None,d30=None,trips=[])
+    w('/sys/class/rtc/rtc0/since_epoch','%d\n'%N); w('/tmp/hud-menu/speed','0\n'); assert tr()['speed'] is False; w('/tmp/hud-menu/speed','1\n')
+    L=[[N-40*86400,N-40*86400+600,5000,500,100,60],[N-9*86400,N-9*86400+600,7000,500,100,70],[N-90000,N-89000,9000,900,100,80]]
+    j=lambda t:'1 '+' '.join(map(str,t))+'\n'
+    w(F+'trips','junk\n'+j(L[0])+'1 2 3\n'+j(L[1])+'1 99999999999 1 1 1 1 1\n'+j(L[2])+'half'); r=tr(); assert r['trips']==[x+[0,0] for x in L[::-1]] and r['d7']==[1,9000,900,100,0,0,0] and r['d30']==[2,16000,1400,200,0,0,0],r
+    w(F+'trip.cur',j(L[2])); assert tr()==r                                        # filed, power lost before the next one was saved
+    X=[N-3000,N-2000,299,900,100,20]; w(F+'trip.cur',j(X)); assert tr()==r         # too short
+    X[2]=4000; w(F+'trip.cur',j(X)); q=tr(); assert q['trips'][0]==X+[0,0] and not q['live'] and q['d7'][0]==2
+    X[2]=4500; w('/tmp/hud-menu/trip',j(X)); q=tr(); assert q['trips'][0]==X+[0,0] and q['live'] and len(q['trips'])==4
+    w('/tmp/hud-menu/trip',''); assert tr()['trips'][0][2]==4000                    # caught while being written
+    w(F+'trips',''.join(j([N-i*4000,N-i*4000+600,5000,500,100,60]) for i in range(200,0,-1))); q=tr(); assert len(q['trips'])==30 and q['d30'][0]==201
+    for f in(F+'trips',F+'trip.cur','/tmp/hud-menu/trip'): os.remove(T+f)
+    # fuel: believed only when the car's distance agrees with ours
+    fu=lambda *t:(w(F+'trips',j([N-9000,N-8000,10000,900,60,60,*t])),tr()['trips'][0][6:])[1]
+    assert fu(800,10100)==[800,10100] and fu(800,8000)==[0,0]==fu(800,12000)==fu(0,10000)==fu(50,10000)==fu(11000,10000)
+    assert w(F+'trips',j([N-9000,N-8000,10000,900,60,60,800,10000])+j([N-7000,N-6000,5000,900,60,60])) or tr()['d7']==[2,15000,1800,120,800,10000,1]
+    # the car's values, with a stand-in for smdb-read
+    w('/bin/timeout','#!/bin/sh\nshift 2; exec "$@"\n',0o755); hl=lambda:get('health.js?id=4&_=7')
+    assert hl()==dict(ok=True,health=[None]*3)
+    sm=lambda a,b,c:w('/jci/smdb/smdb-read','#!/bin/sh\n[ "$1 $2 $3" = "-n vdm_vdt_current_data -e" ] || exit 1\ncase "$4" in Battery_StateOfCharge) echo "%s";; EngClnt_Te_Actl) echo "%s";; Out-CarTemperature) echo "%s";; esac\n'%(a,b,c),0o755)
+    sm(157,128,71); assert hl()['health']==[78.5,88,31]; sm(255,0,30); assert hl()['health']==[None,None,-10]; sm('','error 5','99999'); assert hl()['health']==[None]*3
+    w('/tmp/hud-menu/battery','80\n'); assert get('get.js?id=2')['low'] is True; os.remove(T+'/tmp/hud-menu/battery')
+    assert get('set.js?k=battery&v=70&id=2')['battery']==70 and rd(F+'battery')=='70\n'; assert get('set.js?k=battery&v=50&id=2')['battery']==50
+    os.remove(T+F+'trips'); assert get('set.js?k=price&v=20500&id=2')['price']==20500 and rd(F+'price')=='20500\n'
+    w(F+'price','7;x\n'); assert get('get.js?id=2')['price']==0; assert get('set.js?k=price&v=0&id=2')['price']==0
     before=rd('/log').count('reboot'); get('reboot.js?id=9'); import time; time.sleep(1.6); assert rd('/log').count('reboot')==before+1
     print('service ok')

@@ -11,6 +11,9 @@
     var T = {
         title: "Cài đặt mở rộng", hud: "Cài đặt HUD", mode: "Chế độ", off: "Tắt toàn bộ mod HUD", c: "Chế độ đô thị", h: "Chế độ cao tốc", road: "Tên đường", dist: "Chỉ hiện khi còn dưới",
         short: "Rút gọn tên đường",
+        trips: "Nhật ký chuyến đi", trip: "Chuyến đi", d7: "7 ngày qua", d30: "30 ngày qua", live: "Chuyến này", noTrip: "Chưa có chuyến nào", noSpeed: "Chưa đọc được tốc độ xe",
+        from: "Bắt đầu", to: "Kết thúc", count: "Số chuyến", km: "Quãng đường", run: "Thời gian chạy", stop: "Thời gian dừng", avg: "Tốc độ trung bình", max: "Tốc độ cao nhất", noDate: "Không rõ ngày", use: "Mức tiêu thụ", fuel: "Xăng đã dùng", cost: "Tiền xăng", price: "Giá xăng", noPrice: "Chưa nhập",
+        health: "Sức khỏe xe", soc: "Mức sạc ắc quy", water: "Nhiệt độ nước làm mát", air: "Nhiệt độ ngoài trời", battery: "Nhắc khi ắc quy dưới", weak: "Ắc quy yếu", none: "Không có số liệu",
         touch: "Cho phép chạm khi xe chạy", warn: "Ẩn cảnh báo khởi động",
         reboot: "Khởi động lại để áp dụng", rebootNow: "Khởi động lại ngay", later: "Để sau",
         rebooting: "Đang khởi động lại...", wait: "Đang đọc cài đặt...", offline: "Chưa kết nối được - chạm để thử lại", failed: "Chưa lưu được, hãy thử lại", na: "Không hỗ trợ"
@@ -18,8 +21,13 @@
     var MODES = [["A", "Auto"], ["C", "Đô thị"], ["H", "Cao tốc"]];
     var DIST = [[0, "Luôn hiện"], [200, "200 m"], [300, "300 m"], [500, "500 m"], [1000, "1 km"], [2000, "2 km"], [3000, "3 km"], [5000, "5 km"],
                 [10000, "10 km"]];
+    var CHARGE = [[0, "Không nhắc"], [50, "50 %"], [60, "60 %"], [70, "70 %"]];
+    var PRICES = [[0, "Không tính tiền"]];
+    for (var p0 = 15000; p0 <= 35000; p0 += 500) { PRICES.push([p0, dots(p0) + " đ/lít"]); }
     var ui = { layer: null, box: null, list: null, left: null, leftFocus: false, last: null, page: "main",
                prof: "c", from: {}, at: null, loading: false };
+    var health = null, again = null;                 // the car's values; the timer that reads them anew
+    var log = null, pick = null;                     // the trip log; the trip or total being shown
     var st = null, link = "wait", note = "";         // the car's settings; wait / ok / offline / reboot
     var queue = [], busy = false, serial = 0, waiting = {}, watcher = null;
 
@@ -55,19 +63,31 @@
                 if (link !== "reboot") { link = "ok"; }
                 if (!data.ok) { note = T.failed; }
                 // later taps are still on their way: their values stay on screen
-                if (!queue.length) { st = data; }
+                if (data.trips) { log = data; }
+                else if (data.health) {
+                    health = data.health;
+                    clearTimeout(again);
+                    again = setTimeout(look, 5000);
+                }
+                else if (!changes()) { st = data; }
             }
             render();
             next();
         });
     }
+    function changes() {
+        for (var i = 0; i < queue.length; i++) { if (queue[i].path.indexOf("set.js") === 0) { return true; } }
+        return false;
+    }
     function ask(path, ms) {
         // one read waiting is enough, however often the menu is opened
-        for (var i = 0; i < queue.length; i++) { if (path === "get.js?" && queue[i].path === path) { return; } }
+        for (var i = 0; i < queue.length; i++) { if (path.indexOf("set.js") < 0 && queue[i].path === path) { return; } }
         queue.push({ path: path, ms: ms });
         next();
     }
-    function read() { note = ""; ask("get.js?", 6000); }
+    // only while the page is on screen
+    function look() { if (ui.layer && ui.page === "health") { ask("health.js?", 10000); } }
+    function read() { note = ""; ask("get.js?", 6000); if (ui.page === "trips") { ask("trips.js?", 6000); } look(); }
     // k: a switch of the page's own set, or one of the car's
     function set(k, v) {
         var own = typeof st[ui.prof][k] === "number", i;
@@ -106,6 +126,52 @@
         if (from[k] === null) { return { itemStyle: "style06", text1: T[k], label1: T.na, appData: "none", hasCaret: false }; }
         return { itemStyle: "styleOnOff", text1: T[k], value: from[k] ? 1 : 2, appData: k, hasCaret: false, disabled: !!off };
     }
+    // ---- the trip log; a trip is [start, end, metres, moving, standing, max, ml, metres of the ml]
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    function when(t) {
+        if (!t) { return T.noDate; }
+        var d = new Date((t + 25200) * 1000);       // Vietnam, UTC+7; the car's own zone is not set
+        return two(d.getUTCDate()) + "/" + two(d.getUTCMonth() + 1) + " " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes());
+    }
+    function km(m) { return (m < 99950 ? (m / 1000).toFixed(1).replace(".", ",") : String(Math.round(m / 1000))) + " km"; }
+    function time(s) {
+        var min = Math.round(s / 60);
+        return min < 60 ? min + " phút" : Math.floor(min / 60) + " giờ " + two(min % 60);
+    }
+    function speed(m, s) { return (s ? Math.round(m / s * 3.6) : 0) + " km/h"; }
+    function dots(n) { return String(n).replace(/(\d)(?=(\d{3})+$)/g, "$1."); }
+    function comma(n, d) { return n.toFixed(d).replace(".", ","); }
+    // by the car's own trip computer; nothing is shown without it. "3/4": trips that have it
+    function fuel(ml, by, some) {
+        if (!ml) { return []; }
+        var r = [fact("use", comma(ml / by * 100, 1) + " L/100 km"), fact("fuel", comma(ml / 1000, ml < 9950 ? 2 : 1) + " lít" + (some || ""))];
+        if (st.price) { r.push(fact("cost", dots(Math.round(ml / 1000 * st.price / 100) * 100) + " đ")); }
+        return r;
+    }
+    function fact(k, v) { return { itemStyle: "style06", text1: T[k], label1: v, appData: "none", hasCaret: false }; }
+    function tripsPage() {
+        var r = [], i, any = false;
+        if (!log) { return [line(T.wait)]; }
+        if (log.trips.length && log.d7) { r = [more("d7", km(log.d7[1])), more("d30", km(log.d30[1]))]; }
+        for (i = 0; i < log.trips.length; i++) { any = any || log.trips[i][6] > 0; }
+        if (any) { r.push(more("price", st.price ? textOf(PRICES, st.price) : T.noPrice)); }
+        for (i = 0; i < log.trips.length; i++) {
+            r.push({ itemStyle: "style06", text1: !i && log.live ? T.live : when(log.trips[i][0]), label1: km(log.trips[i][2]), appData: "t" + i, hasCaret: true });
+        }
+        if (!log.speed) { r.unshift(line(T.noSpeed)); }
+        else if (!r.length) { r.push(line(T.noTrip)); }
+        return r;
+    }
+    function tripPage() {
+        var t = pick.t;
+        if (pick.sum) { return [fact("count", String(t[0])), fact("km", km(t[1])), fact("run", time(t[2])), fact("stop", time(t[3])), fact("avg", speed(t[1], t[2] + t[3]))].concat(fuel(t[4], t[5], t[6] < t[0] ? " (" + t[6] + "/" + t[0] + " chuyến)" : "")); }
+        return [fact("km", km(t[2]))].concat(fuel(t[6], t[7]), [fact("run", time(t[3])), fact("stop", time(t[4])), fact("avg", speed(t[2], t[3] + t[4])), fact("max", t[5] + " km/h"), fact("from", when(t[0])), fact("to", when(t[1]))]);
+    }
+    function healthPage() {
+        if (!health) { return [line(T.wait)]; }
+        function is(n, unit) { return n === null ? T.none : Math.round(n) + unit; }
+        return [fact("soc", is(health[0], " %")), fact("water", is(health[1], " °C")), fact("air", is(health[2], " °C")), more("battery", textOf(CHARGE, st.battery))];
+    }
     function pageOf(page) {
         var r = [], p;
         if (link === "reboot") { return { title: T.title, items: [line(T.rebooting)] }; }
@@ -115,12 +181,17 @@
         if (page === "mode") { return { title: T.mode, items: radios(MODES, st.mode, "mode") }; }
         if (page === "dist") { return { title: T.dist, items: radios(DIST, p.dist, "dist") }; }
         if (page === "reboot") { return { title: T.reboot, items: [line(T.later, "later"), line(T.rebootNow, "rebootNow")] }; }
+        if (page === "health") { return { title: T.health, items: healthPage() }; }
+        if (page === "battery") { return { title: T.battery, items: radios(CHARGE, st.battery, "battery") }; }
+        if (page === "price") { return { title: T.price, items: radios(PRICES, st.price, "price") }; }
+        if (page === "trips") { return { title: T.trips, items: tripsPage() }; }
+        if (page === "trip") { return { title: pick.title, items: tripPage() }; }
         if (page === "prof") {
             r = [toggle("road", false, p), toggle("short", !p.road, p), more("dist", textOf(DIST, p.dist))];
         } else if (page === "hud") {
             r = [more("mode", modeText(), st.off), more("c", "", st.off), more("h", "", st.off), toggle("off")];
         } else {
-            r = [more("hud", ""), toggle("touch"), toggle("warn")];
+            r = [more("hud", ""), more("trips", ""), more("health", st.low ? T.weak : ""), toggle("touch"), toggle("warn")];
             // always there, so the list keeps its shape and is not drawn anew
             r.push({ itemStyle: "style01", text1: T.reboot, appData: "reboot", hasCaret: true, disabled: !st.pending });
         }
@@ -190,6 +261,8 @@
         if (a === "retry") { st = null; link = "wait"; read(); render(); return; }
         if (!st || link !== "ok") { return; }
         if (a.dist !== undefined) { set("dist", a.dist); return; }
+        if (a.battery !== undefined) { set("battery", a.battery); return; }
+        if (a.price !== undefined) { set("price", a.price); return; }
         if (a.mode) { set("mode", a.mode); return; }
         i = rowOf(a);
         if (i < 0 || ui.last[i].disabled) { return; }
@@ -201,8 +274,13 @@
             // remember the place on this page for the way back
             ui.from[ui.page] = { row: i, top: typeof ctrl._topItem === "number" ? ctrl._topItem : 0 };
             if (a === "c" || a === "h") { ui.prof = a; a = "prof"; }
+            else if (a === "trips") { log = null; ask("trips.js?", 6000); }
+            else if (a === "d7" || a === "d30") { pick = { sum: true, t: log[a], title: T[a] }; a = "trip"; }
+            else if (/^t\d+$/.test(a)) { pick = { t: log.trips[a.slice(1)], title: ui.last[i].text1 }; a = "trip"; }
             ui.row = 0;
-            build(a, a === "dist" ? indexOf(DIST, st[ui.prof].dist) : a === "mode" ? indexOf(MODES, st.mode) : 0);
+            if (a === "health") { health = null; }
+            build(a, a === "dist" ? indexOf(DIST, st[ui.prof].dist) : a === "mode" ? indexOf(MODES, st.mode) : a === "price" ? indexOf(PRICES, st.price) : a === "battery" ? indexOf(CHARGE, st.battery) : 0);
+            look();
         }
     }
     function indexOf(list, v) {
@@ -210,10 +288,11 @@
         return 0;
     }
     function back() {
-        var to = ui.page === "dist" ? "prof" : (ui.page === "prof" || ui.page === "mode") ? "hud" : "main", at = ui.from[to] || { row: 0, top: 0 };
+        var to = ui.page === "dist" ? "prof" : ui.page === "battery" ? "health" : (ui.page === "trip" || ui.page === "price") ? "trips" : (ui.page === "prof" || ui.page === "mode") ? "hud" : "main", at = ui.from[to] || { row: 0, top: 0 };
         if (ui.page === "main") { close(); return; }
         ui.row = at.row;
         build(to, at.row, at.top);
+        look();
     }
     function where() {
         try { return framework.getCurrentApp() + "/" + framework.getCurrCtxtId(); } catch (e) { return null; }
