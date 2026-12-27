@@ -1,0 +1,8 @@
+GỠ SẠCH PHẦN HUD KHỎI XE
+Đây là gói HUD gốc, chỉ sửa một lỗi: nút Uninstall của bản gốc báo lỗi và dừng lại khi HUD đã được cài hai lần
+(gói gốc, rồi gói menu). Dùng gói này thay cho gói HUD gốc khi muốn gỡ.
+
+Làm đúng thứ tự, mỗi lần chỉ chép một gói vào USB và chờ xe khởi động lại rồi mới làm bước sau:
+1. Gói menu (4-HUD-menu-ban-2): chọn "Go bo".
+2. CPU Optimizer (0-goi-goc-da-cai/4-CPU-Optimizer): chọn "Disable".
+3. Gói này: chọn "Uninstall".
