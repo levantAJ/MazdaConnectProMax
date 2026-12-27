@@ -49,7 +49,7 @@ Gỡ cả HUD: dùng gói trong thư mục 5-Go-sach-HUD và làm theo hướng 
 
 NẾU HỎNG
 - HUD hoặc CarPlay lỗi: chọn "Go bo", rồi cài lại
-  ShopBack/MazdaConnect/2-HUD-chu-gan-giong/Mazda-HUD-chu-gan-giong.zip
+  2-HUD-chu-gan-giong/Mazda-HUD-chu-gan-giong.zip
 - Gửi các file mazda-map-hud-log.* và hud-menu-log.txt trên USB.
 - Số liệu nhật ký hoặc xăng sai: cắm USB cài đặt, chọn "Huy", rồi gửi hud-menu-log.txt. File này có 5 chuyến gần nhất.
 
