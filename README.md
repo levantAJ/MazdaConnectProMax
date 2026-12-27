@@ -19,46 +19,79 @@ Không cần gỡ các gói đang có trên xe. Cài đè bản mới thì cài 
 
 Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. Số liệu là ví dụ.
 
-| ![Cài đặt mở rộng, mở từ Applications](4-HUD-menu-ban-2/hinh/menu-0-ngoai.png)<br>Cài đặt mở rộng, mở từ Applications | ![Đổi "Cho phép chạm" xong thì dòng khởi động lại sáng lên](4-HUD-menu-ban-2/hinh/menu-7-khoi-dong-lai.png)<br>Đổi "Cho phép chạm" xong thì dòng khởi động lại sáng lên |
-| --- | --- |
+<table>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-0-ngoai.png" alt="Cài đặt mở rộng, mở từ Applications"><br>Cài đặt mở rộng, mở từ Applications</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-7-khoi-dong-lai.png" alt="Đổi &quot;Cho phép chạm&quot; xong thì dòng khởi động lại sáng lên"><br>Đổi &quot;Cho phép chạm&quot; xong thì dòng khởi động lại sáng lên</td>
+</tr>
+</table>
 
 ### Cài đặt HUD
 
 - **Chế độ:** Auto, Đô thị hoặc Cao tốc. Auto chuyển sang Cao tốc khi chạy từ 80 km/h khoảng 20 giây, về Đô thị khi chạy dưới 50 km/h trong 3 phút.
-- Mỗi chế độ có cài đặt riêng: tên đường, rút gọn tên đường, khoảng cách bắt đầu hiện chỉ đường.
+- Mỗi chế độ có cài đặt riêng: tên đường, rút gọn tên đường, khoảng cách bắt đầu hiện chỉ đường. Mặc định: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
 - **Tắt toàn bộ mod HUD:** tắt tạm mà không cần gỡ.
 - Không có biển giới hạn tốc độ.
 
-| ![Cài đặt HUD](4-HUD-menu-ban-2/hinh/menu-1-chinh.png)<br>Cài đặt HUD | ![Chọn chế độ](4-HUD-menu-ban-2/hinh/menu-2-che-do.png)<br>Chọn chế độ |
-| --- | --- |
-| ![Chế độ đô thị](4-HUD-menu-ban-2/hinh/menu-3-trong-pho.png)<br>Chế độ đô thị | ![Chế độ cao tốc](4-HUD-menu-ban-2/hinh/menu-4-cao-toc.png)<br>Chế độ cao tốc |
-| ![Khoảng cách bắt đầu hiện chỉ đường](4-HUD-menu-ban-2/hinh/menu-5-khoang-cach.png)<br>Khoảng cách bắt đầu hiện chỉ đường | ![Khi tắt toàn bộ mod HUD](4-HUD-menu-ban-2/hinh/menu-6-tat-het.png)<br>Khi tắt toàn bộ mod HUD |
+<table>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-1-chinh.png" alt="Cài đặt HUD"><br>Cài đặt HUD</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-2-che-do.png" alt="Chọn chế độ"><br>Chọn chế độ</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-3-trong-pho.png" alt="Chế độ đô thị"><br>Chế độ đô thị</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-4-cao-toc.png" alt="Chế độ cao tốc"><br>Chế độ cao tốc</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-5-khoang-cach.png" alt="Khoảng cách bắt đầu hiện chỉ đường"><br>Khoảng cách bắt đầu hiện chỉ đường</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-6-tat-het.png" alt="Khi tắt toàn bộ mod HUD"><br>Khi tắt toàn bộ mod HUD</td>
+</tr>
+</table>
 
 ### Nhật ký chuyến đi
 
 - Tự ghi quãng đường, thời gian, tốc độ của từng chuyến; có tổng 7 và 30 ngày. Không lưu vị trí.
-- Mức tiêu thụ, số lít và tiền xăng là ước tính theo máy tính của xe. Tự ẩn nếu xe không trả về số liệu hoặc số liệu không khớp.
+- Mức tiêu thụ và số lít xăng là ước tính theo máy tính của xe. Tự ẩn nếu xe không trả về số liệu hoặc số liệu không khớp.
 
-| ![Danh sách chuyến](4-HUD-menu-ban-2/hinh/menu-8-nhat-ky.png)<br>Danh sách chuyến | ![Chi tiết một chuyến](4-HUD-menu-ban-2/hinh/menu-9-chuyen-di.png)<br>Chi tiết một chuyến |
-| --- | --- |
-| ![Tổng 30 ngày](4-HUD-menu-ban-2/hinh/menu-12-30-ngay.png)<br>Tổng 30 ngày | ![Chọn giá xăng](4-HUD-menu-ban-2/hinh/menu-13-gia-xang.png)<br>Chọn giá xăng |
+<table>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-8-nhat-ky.png" alt="Danh sách chuyến"><br>Danh sách chuyến</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-9-chuyen-di.png" alt="Chi tiết một chuyến"><br>Chi tiết một chuyến</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-12-30-ngay.png" alt="Tổng 30 ngày"><br>Tổng 30 ngày</td>
+</tr>
+</table>
 
 ### Sức khỏe xe
 
 - Mức sạc ắc quy, nhiệt độ nước làm mát, nhiệt độ ngoài trời.
-- Nhắc khi ắc quy yếu: chỉ hiện khi xe đứng yên, tối đa một lần mỗi ngày.
+- Nhắc khi ắc quy yếu: chỉ hiện khi xe đã đứng yên 30 giây, tự đóng khi xe chạy, tối đa một lần mỗi ngày.
 
-| ![Sức khỏe xe](4-HUD-menu-ban-2/hinh/menu-10-suc-khoe.png)<br>Sức khỏe xe | ![Mức nhắc ắc quy](4-HUD-menu-ban-2/hinh/menu-11-nhac-ac-quy.png)<br>Mức nhắc ắc quy |
-| --- | --- |
+<table>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-10-suc-khoe.png" alt="Sức khỏe xe"><br>Sức khỏe xe</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-11-nhac-ac-quy.png" alt="Mức nhắc ắc quy"><br>Mức nhắc ắc quy</td>
+</tr>
+</table>
 
 ### HUD trên kính lái
 
 HUD thiếu một số chữ có dấu nên dùng chữ gần giống, ví dụ "Đường Nguyễn" thành "Đương Nguyên".
 
-| ![Tắt "Rút gọn tên đường"](4-HUD-menu-ban-2/hinh/hud-1.png)<br>Tắt "Rút gọn tên đường" | ![Bật "Rút gọn tên đường"](4-HUD-menu-ban-2/hinh/hud-2.png)<br>Bật "Rút gọn tên đường" |
-| --- | --- |
-| ![Chế độ cao tốc: còn 8 km, chưa hiện chỉ đường](4-HUD-menu-ban-2/hinh/hud-3.png)<br>Chế độ cao tốc: còn 8 km, chưa hiện chỉ đường | ![Chế độ cao tốc: còn 2.5 km, hiện chỉ đường](4-HUD-menu-ban-2/hinh/hud-4.png)<br>Chế độ cao tốc: còn 2.5 km, hiện chỉ đường |
-| ![Bật "Tắt toàn bộ mod HUD"](4-HUD-menu-ban-2/hinh/hud-5.png)<br>Bật "Tắt toàn bộ mod HUD" |   |
+<table>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-1.png" alt="Tắt &quot;Rút gọn tên đường&quot;"><br>Tắt &quot;Rút gọn tên đường&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-2.png" alt="Bật &quot;Rút gọn tên đường&quot;"><br>Bật &quot;Rút gọn tên đường&quot;</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-3.png" alt="Chế độ cao tốc: còn 8 km, chưa hiện chỉ đường"><br>Chế độ cao tốc: còn 8 km, chưa hiện chỉ đường</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-4.png" alt="Chế độ cao tốc: còn 2.5 km, hiện chỉ đường"><br>Chế độ cao tốc: còn 2.5 km, hiện chỉ đường</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-5.png" alt="Bật &quot;Tắt toàn bộ mod HUD&quot;"><br>Bật &quot;Tắt toàn bộ mod HUD&quot;</td>
+</tr>
+</table>
 
 ## Gỡ
 

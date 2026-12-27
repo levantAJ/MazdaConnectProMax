@@ -23,12 +23,9 @@ local BIN = { ["0"] = true, ["1"] = true }
 local DIST = { ["0"] = true, ["200"] = true, ["300"] = true, ["500"] = true, ["1000"] = true,
     ["2000"] = true, ["3000"] = true, ["5000"] = true, ["10000"] = true }
 -- one key per switch and set: croad, cshort, cdist for the city, hroad, hshort, hdist for the highway
--- the petrol price per litre, for the trip log; 0 = no costs
-local PRICE = { ["0"] = true }
-for v = 15000, 35000, 500 do PRICE[tostring(v)] = true end
 -- a notice when the battery charge is below this many percent; 0 = none
 local BATTERY = { ["0"] = true, ["50"] = true, ["60"] = true, ["70"] = true }
-local ALLOWED = { battery = BATTERY, price = PRICE, mode = MODES, off = BIN, touch = BIN, warn = BIN, cdist = DIST, hdist = DIST }
+local ALLOWED = { battery = BATTERY, mode = MODES, off = BIN, touch = BIN, warn = BIN, cdist = DIST, hdist = DIST }
 for _, k in ipairs(FLAGS) do
     if not FIXED[k] then ALLOWED["c" .. k], ALLOWED["h" .. k] = BIN, BIN end
 end
@@ -45,7 +42,7 @@ local function run(cmd)
     return r == 0 or r == true
 end
 -- hud.cfg, fixed width, read by the HUD library:
--- "v2 A 11100 00000 11100 03000" ("v2XA..." = everything off): mode, then flags and distance of each set
+-- "v2 A 11100 00000 11100 05000" ("v2XA..." = everything off): mode, then flags and distance of each set
 local function unpack_set(c, p, flags, dist)
     for i, k in ipairs(FLAGS) do c[p .. k] = FIXED[k] or flags:sub(i, i) end
     c[p .. "dist"] = tostring(tonumber(dist))
@@ -53,7 +50,7 @@ end
 local function read_cfg()
     local s, c = slurp(CFG) or "", { mode = "A", off = "0" }
     unpack_set(c, "c", "11100", "0")
-    unpack_set(c, "h", "11100", "3000")
+    unpack_set(c, "h", "11100", "5000")
     local x, m, cf, cd, hf, hd = s:match("^v2([ X])([ACH]) ([01][01][01][01][01]) (%d%d%d%d%d) ([01][01][01][01][01]) (%d%d%d%d%d)\n$")
     if m and DIST[tostring(tonumber(cd))] and DIST[tostring(tonumber(hd))] then
         c.mode, c.off = m, x == "X" and "1" or "0"
@@ -113,7 +110,7 @@ local function number_in(name, list, default)
     return p and list[p] and p or default
 end
 local function set(k, v)
-    if k == "price" or k == "battery" then return replace(DIR .. "/" .. k, v .. "\n", true) end
+    if k == "battery" then return replace(DIR .. "/" .. k, v .. "\n", true) end
     if k == "touch" then
         local mode = v == "1" and "disable" or "enable"
         local ok = run("'" .. SCRIPTS .. "set_lvds_speed_restriction_config.sh' " .. mode)
@@ -225,8 +222,8 @@ local function handle(line)
     end
     local auto = (slurp(RUN .. "/auto") or ""):sub(1, 1) == "H" and "H" or "C"
     return string.format('if(window.HUDMENU_REPLY){HUDMENU_REPLY(%s,{"ok":%s,"off":%s,"mode":"%s","auto":"%s","c":%s,"h":%s,' ..
-        '"touch":%s,"warn":%s,"price":%s,"battery":%s,"low":%s,"pending":%s});}\n', id, tostring(ok and true or false), c.off, c.mode, auto,
-        set_json("c"), set_json("h"), t, warn_state(), number_in("price", PRICE, "0"), number_in("battery", BATTERY, "50"),
+        '"touch":%s,"warn":%s,"battery":%s,"low":%s,"pending":%s});}\n', id, tostring(ok and true or false), c.off, c.mode, auto,
+        set_json("c"), set_json("h"), t, warn_state(), number_in("battery", BATTERY, "50"),
         tostring(slurp(RUN .. "/battery") ~= nil), tostring(pending))
 end
 

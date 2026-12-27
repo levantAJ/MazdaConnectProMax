@@ -11,6 +11,7 @@ CÀI
 
 TRONG MENU
 - Cài đặt HUD: chế độ, chế độ đô thị, chế độ cao tốc, tắt toàn bộ mod HUD.
+  Mặc định chỉ đường: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
   Mỗi chế độ có: Tên đường, Rút gọn tên đường, Chỉ hiện khi còn dưới (khoảng cách).
   Chỉ đường CarPlay luôn bật, chỉ tắt khi chọn "Tắt toàn bộ mod HUD".
 - Nhật ký chuyến đi, Sức khỏe xe: xem bên dưới.
@@ -24,14 +25,13 @@ NHẬT KÝ CHUYẾN ĐI
 - Số liệu là ước tính, vì tốc độ được đọc 5 giây một lần.
 - Mức tiêu thụ và số lít xăng lấy từ máy tính của xe, là ước tính. Các dòng này tự ẩn nếu xe không trả về số liệu,
   hoặc quãng đường xe báo lệch quá 15% so với quãng đường menu đo.
-- Tiền xăng: chọn Giá xăng trong nhật ký. Mọi chuyến đều tính theo giá đang chọn.
 - "Không rõ ngày": đồng hồ của xe chưa được đặt.
 - "Chưa đọc được tốc độ xe": gửi tôi ảnh màn hình đó.
 
 SỨC KHỎE XE
 - Mức sạc ắc quy, nhiệt độ nước làm mát, nhiệt độ ngoài trời. Tự cập nhật khoảng 5 giây một lần khi đang mở trang.
 - "Không có số liệu": xe không trả về số đó.
-- Nhắc khi ắc quy dưới: 50 % (mặc định), 60 %, 70 % hoặc Không nhắc. Hộp thoại chỉ hiện khi xe đứng yên,
+- Nhắc khi ắc quy dưới: 50 % (mặc định), 60 %, 70 % hoặc Không nhắc. Hộp thoại chỉ hiện khi xe đã đứng yên 30 giây và tự đóng khi xe chạy,
   tự tắt sau khoảng 12 giây, tối đa một lần mỗi ngày. Menu ghi "Ắc quy yếu" cho tới khi mức sạc tăng lại.
 - Lần đầu hãy xem mức sạc có hợp lý không. Nếu số rất thấp mà xe vẫn đề khỏe, chọn "Không nhắc" và báo tôi.
 
@@ -41,7 +41,8 @@ CHẾ ĐỘ AUTO (chỉ dựa vào tốc độ xe)
 
 KHÔNG CÓ BIỂN TỐC ĐỘ
 Bản này bỏ phần nhận giới hạn tốc độ từ VIETMAP LIVE. Bluetooth của xe chạy như nguyên bản.
-Hộp thoại của bộ cài HUD vẫn ghi "VietMap BLE", điều đó bình thường: phần này được chép vào xe nhưng không chạy.
+Khi cài, chương trình phát Bluetooth tên VIETMAP_HUD_H50 của gói HUD gốc bị xóa khỏi xe. Sau khi xe khởi động lại, tên này không còn khi quét Bluetooth.
+Bản này không cài chung được với gói cảm biến áp suất lốp TPMS Next: nếu xe đang có gói đó, bộ cài sẽ dừng và không thay đổi gì.
 
 GỠ
 Cắm lại USB đó, chọn "Go bo". Menu và nhật ký mất, HUD vẫn hiện chỉ đường.

@@ -130,7 +130,8 @@ for f in $files; do
     cp "$here/hud-menu/$f" "$base/$f.new" && chmod 644 "$base/$f.new" && cmp -s "$here/hud-menu/$f" "$base/$f.new" &&
         mv -f "$base/$f.new" "$base/$f" || fail "Khong chep duoc $f."
 done
-[ -f "$base/hud.cfg" ] || { printf 'v2 A 11100 00000 11100 03000\n' > "$base/hud.cfg" && chmod 644 "$base/hud.cfg"; } ||
+rm -f "$base/price"      # the petrol price of an earlier version
+[ -f "$base/hud.cfg" ] || { printf 'v2 A 11100 00000 11100 05000\n' > "$base/hud.cfg" && chmod 644 "$base/hud.cfg"; } ||
     fail 'Khong luu duoc cai dat mac dinh.'
 
 mkdir -p "${hook%/*}" || fail 'Khong tao duoc thu muc nap menu.'

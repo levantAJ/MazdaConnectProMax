@@ -1,4 +1,4 @@
-# early.sh: starts the menu service, then leaves the radio alone unless TPMS Next is there
+# early.sh: starts the menu service, then leaves the radio alone
 import os,shutil,subprocess,time
 T=os.getcwd()+'/test/eroot'
 def go(tpms):
@@ -12,5 +12,5 @@ def go(tpms):
         if os.path.exists(T+'/menu'): break
         time.sleep(.05)
     assert os.path.exists(T+'/menu'); x=os.path.exists(T+'/tmp/vietmap-ble-radio'); shutil.rmtree(T); return x
-assert go(False) is False and go(True) is True
+assert go(False) is False and go(True) is False
 print('early ok')

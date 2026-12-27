@@ -12,7 +12,7 @@
         title: "Cài đặt mở rộng", hud: "Cài đặt HUD", mode: "Chế độ", off: "Tắt toàn bộ mod HUD", c: "Chế độ đô thị", h: "Chế độ cao tốc", road: "Tên đường", dist: "Chỉ hiện khi còn dưới",
         short: "Rút gọn tên đường",
         trips: "Nhật ký chuyến đi", trip: "Chuyến đi", d7: "7 ngày qua", d30: "30 ngày qua", live: "Chuyến này", noTrip: "Chưa có chuyến nào", noSpeed: "Chưa đọc được tốc độ xe",
-        from: "Bắt đầu", to: "Kết thúc", count: "Số chuyến", km: "Quãng đường", run: "Thời gian chạy", stop: "Thời gian dừng", avg: "Tốc độ trung bình", max: "Tốc độ cao nhất", noDate: "Không rõ ngày", use: "Mức tiêu thụ", fuel: "Xăng đã dùng", cost: "Tiền xăng", price: "Giá xăng", noPrice: "Chưa nhập",
+        from: "Bắt đầu", to: "Kết thúc", count: "Số chuyến", km: "Quãng đường", run: "Thời gian chạy", stop: "Thời gian dừng", avg: "Tốc độ trung bình", max: "Tốc độ cao nhất", noDate: "Không rõ ngày", use: "Mức tiêu thụ", fuel: "Xăng đã dùng",
         health: "Sức khỏe xe", soc: "Mức sạc ắc quy", water: "Nhiệt độ nước làm mát", air: "Nhiệt độ ngoài trời", battery: "Nhắc khi ắc quy dưới", weak: "Ắc quy yếu", none: "Không có số liệu",
         touch: "Cho phép chạm khi xe chạy", warn: "Ẩn cảnh báo khởi động",
         reboot: "Khởi động lại để áp dụng", rebootNow: "Khởi động lại ngay", later: "Để sau",
@@ -22,8 +22,6 @@
     var DIST = [[0, "Luôn hiện"], [200, "200 m"], [300, "300 m"], [500, "500 m"], [1000, "1 km"], [2000, "2 km"], [3000, "3 km"], [5000, "5 km"],
                 [10000, "10 km"]];
     var CHARGE = [[0, "Không nhắc"], [50, "50 %"], [60, "60 %"], [70, "70 %"]];
-    var PRICES = [[0, "Không tính tiền"]];
-    for (var p0 = 15000; p0 <= 35000; p0 += 500) { PRICES.push([p0, dots(p0) + " đ/lít"]); }
     var ui = { layer: null, box: null, list: null, left: null, leftFocus: false, last: null, page: "main",
                prof: "c", from: {}, at: null, loading: false };
     var health = null, again = null;                 // the car's values; the timer that reads them anew
@@ -139,22 +137,17 @@
         return min < 60 ? min + " phút" : Math.floor(min / 60) + " giờ " + two(min % 60);
     }
     function speed(m, s) { return (s ? Math.round(m / s * 3.6) : 0) + " km/h"; }
-    function dots(n) { return String(n).replace(/(\d)(?=(\d{3})+$)/g, "$1."); }
     function comma(n, d) { return n.toFixed(d).replace(".", ","); }
     // by the car's own trip computer; nothing is shown without it. "3/4": trips that have it
     function fuel(ml, by, some) {
         if (!ml) { return []; }
-        var r = [fact("use", comma(ml / by * 100, 1) + " L/100 km"), fact("fuel", comma(ml / 1000, ml < 9950 ? 2 : 1) + " lít" + (some || ""))];
-        if (st.price) { r.push(fact("cost", dots(Math.round(ml / 1000 * st.price / 100) * 100) + " đ")); }
-        return r;
+        return [fact("use", comma(ml / by * 100, 1) + " L/100 km"), fact("fuel", comma(ml / 1000, ml < 9950 ? 2 : 1) + " lít" + (some || ""))];
     }
     function fact(k, v) { return { itemStyle: "style06", text1: T[k], label1: v, appData: "none", hasCaret: false }; }
     function tripsPage() {
-        var r = [], i, any = false;
+        var r = [], i;
         if (!log) { return [line(T.wait)]; }
         if (log.trips.length && log.d7) { r = [more("d7", km(log.d7[1])), more("d30", km(log.d30[1]))]; }
-        for (i = 0; i < log.trips.length; i++) { any = any || log.trips[i][6] > 0; }
-        if (any) { r.push(more("price", st.price ? textOf(PRICES, st.price) : T.noPrice)); }
         for (i = 0; i < log.trips.length; i++) {
             r.push({ itemStyle: "style06", text1: !i && log.live ? T.live : when(log.trips[i][0]), label1: km(log.trips[i][2]), appData: "t" + i, hasCaret: true });
         }
@@ -183,7 +176,6 @@
         if (page === "reboot") { return { title: T.reboot, items: [line(T.later, "later"), line(T.rebootNow, "rebootNow")] }; }
         if (page === "health") { return { title: T.health, items: healthPage() }; }
         if (page === "battery") { return { title: T.battery, items: radios(CHARGE, st.battery, "battery") }; }
-        if (page === "price") { return { title: T.price, items: radios(PRICES, st.price, "price") }; }
         if (page === "trips") { return { title: T.trips, items: tripsPage() }; }
         if (page === "trip") { return { title: pick.title, items: tripPage() }; }
         if (page === "prof") {
@@ -262,7 +254,6 @@
         if (!st || link !== "ok") { return; }
         if (a.dist !== undefined) { set("dist", a.dist); return; }
         if (a.battery !== undefined) { set("battery", a.battery); return; }
-        if (a.price !== undefined) { set("price", a.price); return; }
         if (a.mode) { set("mode", a.mode); return; }
         i = rowOf(a);
         if (i < 0 || ui.last[i].disabled) { return; }
@@ -279,7 +270,7 @@
             else if (/^t\d+$/.test(a)) { pick = { t: log.trips[a.slice(1)], title: ui.last[i].text1 }; a = "trip"; }
             ui.row = 0;
             if (a === "health") { health = null; }
-            build(a, a === "dist" ? indexOf(DIST, st[ui.prof].dist) : a === "mode" ? indexOf(MODES, st.mode) : a === "price" ? indexOf(PRICES, st.price) : a === "battery" ? indexOf(CHARGE, st.battery) : 0);
+            build(a, a === "dist" ? indexOf(DIST, st[ui.prof].dist) : a === "mode" ? indexOf(MODES, st.mode) : a === "battery" ? indexOf(CHARGE, st.battery) : 0);
             look();
         }
     }
@@ -288,7 +279,7 @@
         return 0;
     }
     function back() {
-        var to = ui.page === "dist" ? "prof" : ui.page === "battery" ? "health" : (ui.page === "trip" || ui.page === "price") ? "trips" : (ui.page === "prof" || ui.page === "mode") ? "hud" : "main", at = ui.from[to] || { row: 0, top: 0 };
+        var to = ui.page === "dist" ? "prof" : ui.page === "battery" ? "health" : ui.page === "trip" ? "trips" : (ui.page === "prof" || ui.page === "mode") ? "hud" : "main", at = ui.from[to] || { row: 0, top: 0 };
         if (ui.page === "main") { close(); return; }
         ui.row = at.row;
         build(to, at.row, at.top);

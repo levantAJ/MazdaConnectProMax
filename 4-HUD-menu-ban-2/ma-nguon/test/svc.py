@@ -37,7 +37,7 @@ if __name__=='__main__':
     live=lambda:rd('/tmp/hud-menu/hud.cfg')==rd(cfg)
     init=lambda:subprocess.run([B+'/test/lua51.py',T+'/data_persist/hud-menu/menu.lua','init'],env=env,capture_output=True)
     P=lambda **k:dict(dict(road=1,short=1,dist=0),**k)
-    d=dict(ok=True,off=0,mode='A',auto='C',c=P(),h=P(dist=3000),touch=1,warn=0,price=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
+    d=dict(ok=True,off=0,mode='A',auto='C',c=P(),h=P(dist=5000),touch=1,warn=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
     w('/tmp/hud-menu/auto','H\n'); d['auto']='H'
     for q in 'ch':
         for k,v in(('road',0),('short',0),('dist',200),('dist',10000)):
@@ -52,7 +52,7 @@ if __name__=='__main__':
     # an older file with guidance off or the sign on: guidance is on, the sign is gone
     for s in('v2 H 00001 00300 01101 05000\n','n=0 r=0 d=300 s=0\n'):
         w(cfg,s); init(); assert live() and rd(cfg)==('v2 H 10000 00300 11100 05000\n' if s[0]=='v' else 'v2 A 10100 00300 10100 00300\n'),rd(cfg)
-    w(cfg,'junk'); d['mode']='A'; d.update(c=P(),h=P(dist=3000)); assert get('get.js?id=1')==d
+    w(cfg,'junk'); d['mode']='A'; d.update(c=P(),h=P(dist=5000)); assert get('get.js?id=1')==d
     d.update(touch=0,pending=True); assert get('set.js?k=touch&v=0&id=3')==d; assert rd(K+'bus_bcm_speed_restriction')=='enable\n'
     d.update(touch=1,pending=False); assert get('set.js?k=touch&v=1&id=3')==d
     d['warn']=1; assert get('set.js?k=warn&v=1&id=4')==d; assert 'NotifyDisclaimerEnd' in rd('/jci/gui/apps/system/js/systemApp.js') and '"SystemWarning"' in rd('/jci/gui/apps/system/js/systemApp.js')
@@ -68,7 +68,7 @@ if __name__=='__main__':
     # failures are reported, with the real state
     w('/jci/scripts/set_lvds_speed_restriction_config.sh','#!/bin/sh\nexit 1\n',0o755); r=get('set.js?k=touch&v=0&id=7'); assert r['ok'] is False and r['touch']==1
     os.remove(T+'/jci/gui/apps/system/js/systemApp.js'); r=get('set.js?k=warn&v=1&id=8'); assert r['ok'] is False and r['warn'] is None
-    for bad in('set.js?k=battery&v=55&id=1','health.js','health.js?id=1;x','set.js?k=price&v=20600&id=1','set.js?k=price&v=36000&id=1','set.js?k=cdist&v=700&id=1','set.js?k=croad&v=2&id=1','set.js?k=cnav&v=0&id=1','set.js?k=hspl&v=0&id=1','set.js?k=cquiet&v=1&id=1','set.js?k=mode&v=3&id=1','set.js?k=nav&v=1&id=1','set.js?k=foo&v=1&id=1','set.js?k=croad&v=1;reboot&id=1','get.js?id=1);alert(1','get.js','trips.js','trips.js?id=1234567890123','trips.js?id=1;x','../etc/passwd','get.js?id=1234567890123','set.js?k=croad&v=1'):
+    for bad in('set.js?k=battery&v=55&id=1','health.js','health.js?id=1;x','set.js?k=price&v=20500&id=1','set.js?k=price&v=0&id=1','set.js?k=cdist&v=700&id=1','set.js?k=croad&v=2&id=1','set.js?k=cnav&v=0&id=1','set.js?k=hspl&v=0&id=1','set.js?k=cquiet&v=1&id=1','set.js?k=mode&v=3&id=1','set.js?k=nav&v=1&id=1','set.js?k=foo&v=1&id=1','set.js?k=croad&v=1;reboot&id=1','get.js?id=1);alert(1','get.js','trips.js','trips.js?id=1234567890123','trips.js?id=1;x','../etc/passwd','get.js?id=1234567890123','set.js?k=croad&v=1'):
         assert req('GET /'+bad+' HTTP/1.1')==(400,''),bad
     assert req('POST /get.js?id=1 HTTP/1.1')[0]==400 and req('')[0]==400
     # the trip log
@@ -96,7 +96,6 @@ if __name__=='__main__':
     sm(157,128,71); assert hl()['health']==[78.5,88,31]; sm(255,0,30); assert hl()['health']==[None,None,-10]; sm('','error 5','99999'); assert hl()['health']==[None]*3
     w('/tmp/hud-menu/battery','80\n'); assert get('get.js?id=2')['low'] is True; os.remove(T+'/tmp/hud-menu/battery')
     assert get('set.js?k=battery&v=70&id=2')['battery']==70 and rd(F+'battery')=='70\n'; assert get('set.js?k=battery&v=50&id=2')['battery']==50
-    os.remove(T+F+'trips'); assert get('set.js?k=price&v=20500&id=2')['price']==20500 and rd(F+'price')=='20500\n'
-    w(F+'price','7;x\n'); assert get('get.js?id=2')['price']==0; assert get('set.js?k=price&v=0&id=2')['price']==0
+    os.remove(T+F+'trips')
     before=rd('/log').count('reboot'); get('reboot.js?id=9'); import time; time.sleep(1.6); assert rd('/log').count('reboot')==before+1
     print('service ok')

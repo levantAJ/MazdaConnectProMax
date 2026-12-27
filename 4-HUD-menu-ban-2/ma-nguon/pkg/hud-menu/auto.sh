@@ -23,7 +23,7 @@ smdb=/jci/smdb/smdb-read
 now=C fast=0 slow=0
 on= pt= pv=0 state=
 fu= fd= fl=0 F=0 FM=0 idle=
-bu= low=0 told=
+bu= low=0 told= still=0 box= boxu=0
 
 put() { now=$1; fast=0 slow=0; echo "$now" > "$out.new" && chmod 644 "$out.new" && mv -f "$out.new" "$out"; }
 # $2 becomes the content of $1 in one step, on flash before anything else happens
@@ -119,7 +119,8 @@ travel() {
 }
 
 # Charge in half percent. Three low readings in a row, 30 s apart, are needed; the
-# notice comes once per power-on and once a day, never while driving.
+# notice comes once per power-on and once a day, and only after 30 s of standing still:
+# a short stop while reversing must not get a window over the parking camera.
 battery() {
     [ -z "$bu" ] || [ $((u - bu)) -ge 3000 ] || return
     bu=$u
@@ -134,7 +135,7 @@ battery() {
     fi
     [ "$low" -ge 3 ] || return
     [ -f "$weak" ] || echo "$S" > "$weak"
-    [ -z "$told" ] && [ -n "$v" ] && [ "$v" -lt 100 ] && [ -x "$dialog" ] || return
+    [ -z "$told" ] && [ "$still" -ge 6 ] && [ -x "$dialog" ] || return
     told=1
     clock
     last=; [ ! -f "$base/battery.last" ] || read -r last < "$base/battery.last"
@@ -143,6 +144,15 @@ battery() {
     [ "$t" = 0 ] || keep "$base/battery.last" "$t"
     XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp} timeout -t 12 "$dialog" --info --title='Ac quy yeu' \
         --text="Muc sac ac quy con $((S / 2))%.\\nNen chay xe lau hon hoac di kiem tra ac quy." --no-cancel </dev/null >/dev/null 2>&1 &
+    box=$! boxu=$u
+}
+# the car moves off: the notice goes at once, if that number still is a child of ours
+unbox() {
+    if [ $((u - boxu)) -ge 1500 ]; then box=; return; fi
+    [ -n "$v" ] && [ "$v" -ge 100 ] || return
+    pp=; [ ! -r "/proc/$box/stat" ] || read -r x x x pp x < "/proc/$box/stat"
+    [ "$pp" != "$$" ] || kill "$box" 2>/dev/null
+    box=
 }
 
 kept=
@@ -160,6 +170,8 @@ while [ -f "$base/auto.sh" ] && [ ! -f "$base/disabled" ]; do
     esac
     [ "$state" = "${v:+1}" ] && [ -f "$seen" ] || { state=${v:+1}; echo "${state:-0}" > "$seen"; }
     if [ -n "$v" ]; then travel "$v"; else pv=0 pt=; fi
+    if [ -n "$v" ] && [ "$v" -lt 100 ]; then still=$((still + 1)); else still=0; fi
+    [ -z "$box" ] || unbox
     battery
 
     cfg=; [ ! -f "$conf" ] || read -r cfg < "$conf"

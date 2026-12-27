@@ -76,7 +76,8 @@ def batt():
     c.boot([0]*40,off=3600,soc=80); assert len(shown())==1 and flag()                       # same day: quiet, the menu still says it
     c.boot([0]*40,off=90000,soc=80); assert len(shown())==2
     c.boot([50]*40,off=90000,soc=80); assert len(shown())==2 and flag()                     # never while driving
-    c.boot([50]*40+[0]*10,off=90000,soc=80); assert len(shown())==3
+    c.boot([20]*40+([0]*4+[3]*2)*20,off=90000,soc=80); assert len(shown())==2                # short stops, as when parking
+    c.boot([50]*40+[0]*14,off=90000,soc=80); assert len(shown())==3
     c.boot([0]*60,off=90000,soc=lambda i:80 if i<30 else 120); assert not flag() and len(shown())==4
     for bad in(0,254,255,-1,'x','8 0'): c.boot([0]*30,off=90000,soc=bad); assert len(shown())==4 and not flag(),bad
     open(q,'w').write('0\n'); c.boot([0]*40,off=90000,soc=20); assert len(shown())==4 and not flag()

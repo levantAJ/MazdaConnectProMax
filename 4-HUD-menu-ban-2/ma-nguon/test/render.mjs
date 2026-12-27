@@ -13,11 +13,10 @@ await shot('menu-0-ngoai','sel()'); await shot('menu-1-chinh','tap("Cài đặt 
 await shot('menu-4-cao-toc','back();tap("Chế độ cao tốc")'); await shot('menu-5-khoang-cach','tap("Chỉ hiện khi còn dưới")'); await shot('menu-6-tat-het','back();back();tap("Tắt toàn bộ mod HUD",1)');
 await shot('menu-7-khoi-dong-lai','tap("Tắt toàn bộ mod HUD",2);back();tap("Cho phép chạm khi xe chạy",2);setTimeout(function(){cur.foc=5;cur.draw()},400)');
 await shot('menu-8-nhat-ky','tap("Nhật ký chuyến đi")');
-await shot('menu-9-chuyen-di','tap("Giá xăng");tap("20.500 đ/lít");back();tap(cur.dataList.items[4].text1)');
+await shot('menu-9-chuyen-di','tap(cur.dataList.items[3].text1)');
 await shot('menu-10-suc-khoe','back();back();tap("Sức khỏe xe")');
 await shot('menu-11-nhac-ac-quy','tap("Nhắc khi ắc quy dưới")');
 await shot('menu-12-30-ngay','back();back();tap("Nhật ký chuyến đi");setTimeout(function(){tap("30 ngày qua")},900)');
-await shot('menu-13-gia-xang','back();tap("Giá xăng")');
 const hud=JSON.parse(readFileSync('shots/hud.json','utf8')); await size(800,300);
 await cmd('Runtime.evaluate',{expression:`document.body.innerHTML='<div id=h></div>'`});
 for(let i=0;i<hud.length;i++){const f=hud[i]; await shot('hud-'+(i+1),`h.innerHTML=${JSON.stringify(`<div style="position:absolute;inset:0;height:300px;background:linear-gradient(#26323b,#14191d 60%,#1d1f20)"><div style="position:absolute;left:70px;top:70px;font-size:100px;line-height:1">${f.kmh}<span style="font-size:26px"> km/h</span></div>${f.nav?`<svg style="position:absolute;left:400px;top:52px" width="110" height="120" viewBox="0 0 110 120"><path d="M25 115V60Q25 40 45 40H70V15L108 52L70 90V64H50V115Z" fill="#fff"/></svg><div style="position:absolute;left:525px;top:92px;font-size:46px">${f.dist}</div><div style="position:absolute;left:70px;right:30px;top:215px;font-size:36px;text-align:center">${f.name}</div>`:''}${f.spl?`<div style="position:absolute;right:40px;top:60px;width:72px;height:72px;line-height:72px;border:10px solid #d8230f;border-radius:50%;background:#fff;color:#111;text-align:center;font-weight:700;font-size:${f.spl>99?34:42}px">${f.spl}</div>`:''}</div>`)}`)}

@@ -31,6 +31,7 @@ boot() { killall tcpsvd 2>/dev/null; for p in $(ps | awk '/hud-menu\/(boot|auto)
 get() { wget -q -O - "http://127.0.0.1:8767/$1id=1&_=1" 2>/dev/null; }
 echo "== the packs already on the car"
 plug hudgoc 0; fire; is "HUD pack installed" "$(cat /data_persist/mazda-map-hud.active | cut -c1-20)" "mazda-map-hud-backup"
+[ -f /data_persist/vietmap-ble-radio/vietmap-h50 ] && ok "original pack brought vietmap-h50" || bad "no vietmap-h50 to begin with"
 plug cpu 0; fire; has "CPU Optimizer on" "$(cat /jci/sm/sm.conf)" 'name="jcidvd" path="/jci/jcidvd.so" autorun="no"'
 plug nodisc 0; fire; has "notice hidden" "$(cat /jci/gui/apps/system/js/systemApp.js)" "No More Disclaimer"
 cp /jci/sm/sm.conf /car/sm.before; cp /jci/gui/apps/system/js/systemApp.js /car/app.before; : > /car/dialog
@@ -38,17 +39,20 @@ echo "== first install over them"
 plug moi 0; : > /car/log; fire
 is "service file untouched" "$(md5sum < /jci/sm/sm.conf)" "$(md5sum < /car/sm.before)"
 is "restart asked" "$(grep -c reboot /car/log)" 2
+is "H50 files gone from the car" "$(ls /data_persist/vietmap-ble-radio | tr '\n' ' ')" "early.sh enable-auto "
+is "nothing calls H50" "$(cat /jci/scripts/vietmap-ble-*.sh /data_persist/vietmap-ble-radio/early.sh | grep -cE 'vietmap-h50|tpmsbt|WireParam')" 0
+sh /jci/scripts/vietmap-ble-start.sh; is "receiver service ends at once" $? 0
 tail -n 4 $U/hud-menu-log.txt; grep ERROR $U/mazda-map-hud-log.* && bad "HUD log"
 is "new CarPlay library" "$(md5sum < /data_persist/cp-hud-mod/libpatch-blmjcicarplay.so)" "$(md5sum < /src/moi/hud/cp-hud-mod/libpatch-blmjcicarplay.so)"
-is "settings" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 03000"
+is "settings" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05000"
 echo "== first boot"
-boot; sleep 1; is "settings in memory at once" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 03000"
+boot; sleep 1; is "settings in memory at once" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05000"
 [ ! -e /tmp/vietmap-ble-radio ] && ok "Bluetooth path left alone" || bad "radio touched"
 sleep 14; has "service answers" "$(get get.js?)" '"ok":true,"off":0,"mode":"A","auto":"C"'
 has "no trips yet" "$(get trips.js?)" '"trips":[]'; has "health" "$(get health.js?)" '"health":[80,88,31]'
-has "set" "$(get 'set.js?k=hdist&v=5000&')" '"dist":5000'; is "saved" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05000"
+has "set" "$(get 'set.js?k=hdist&v=2000&')" '"dist":2000'; is "saved" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 02000"
 is "in memory" "$(cat /tmp/hud-menu/hud.cfg)" "$(cat /data_persist/hud-menu/hud.cfg)"
-has "touch off" "$(get 'set.js?k=touch&v=0&')" '"ok"'; has "price" "$(get 'set.js?k=price&v=20500&')" '"price":20500'
+has "touch off" "$(get 'set.js?k=touch&v=0&')" '"ok"'; is "price refused" "$(get 'set.js?k=price&v=20500&')" ""; echo 20500 > /data_persist/hud-menu/price
 has "notice back" "$(get 'set.js?k=warn&v=0&')" '"ok":true'; is "app file as stock" "$(md5sum < /jci/gui/apps/system/js/systemApp.js)" "$(md5sum < /src/systemApp.js)"
 has "notice hidden again" "$(get 'set.js?k=warn&v=1&')" '"warn":1'; is "same as before" "$(md5sum < /jci/gui/apps/system/js/systemApp.js)" "$(md5sum < /car/app.before)"
 is "bad request" "$(get 'set.js?k=off&v=1;reboot&')" ""
@@ -62,7 +66,7 @@ ps | grep -c "jci-dialog" | grep -q "^[01]$" && ok "notice closed by itself" || 
 echo "== stick in, Huy"
 plug moi 2; : > /car/log; fire; has "figures on the stick" "$(cat $U/hud-menu-log.txt)" "so lieu"; has "raw" "$(tail -n 1 $U/hud-menu-log.txt)" "65 125"; is "no restart" "$(grep -c reboot /car/log)" 0
 echo "== install again, boot, last trip still there"
-plug moi 0; fire; is "settings kept" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05000"; is "price kept" "$(cat /data_persist/hud-menu/price)" 20500
+plug moi 0; fire; is "settings kept" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 02000"; [ ! -e /data_persist/hud-menu/price ] && ok "old price file gone" || bad "price left"
 boot; sleep 15; has "trip" "$(get trips.js?)" '"live":false,"speed":true'; has "trip kept" "$(get trips.js?)" ",$4,"
 echo "== an install that fails half way changes nothing"
 cp -r /data_persist /car/dp; rm $U/hud/cp-hud-mod/*.so; fire; [ -d /data_persist/hud-menu ] && ok "menu still there" || bad "menu lost"; is "loader still there" "$(grep -c 'hud-menu-loader begin' /data/integration/developer_mode_GuiConfig.js)" 1
