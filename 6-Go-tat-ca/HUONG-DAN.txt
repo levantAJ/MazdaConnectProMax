@@ -1,0 +1,26 @@
+GỠ TẤT CẢ KHỎI XE
+Một lần bấm là gỡ hết, xe trở về như trước khi cài:
+- Menu Cài đặt mở rộng, cùng cài đặt và nhật ký chuyến đi
+- CPU Optimizer
+- HUD
+- Ẩn cảnh báo khởi động (cảnh báo hiện lại)
+- Cho phép chạm khi xe chạy (khóa lại như cũ)
+Phần nào không có trên xe thì tự bỏ qua. Chưa cài menu cũng dùng được.
+
+Chỉ muốn lên bản menu mới thì KHÔNG cần gỡ, cứ cài đè.
+Chỉ muốn tắt HUD tạm thời: Cài đặt HUD > Tắt toàn bộ mod HUD.
+
+CÁCH LÀM
+1. USB định dạng FAT32. Xóa các gói cũ trên USB, giải nén Mazda-Go-tat-ca.zip ra thư mục gốc.
+2. Đỗ xe, nổ máy, đợi màn hình lên hẳn rồi cắm USB.
+3. Hộp thoại hiện ra, chọn "Go tat ca". Mất khoảng 1 phút. Không rút USB, không tắt máy.
+4. Hiện "Da go tat ca" thì rút USB. Xe tự khởi động lại.
+   Không kịp rút, hộp thoại có thể hiện lại sau khi khởi động: chọn "Huy".
+
+Nút "Kiem tra" chỉ xem phần nào đang có trên xe, không thay đổi gì.
+
+NẾU CÓ LỖI
+- Báo "Chua go duoc": các phần khác đã gỡ xong, phần được nêu tên vẫn còn nguyên. Gửi file go-tat-ca-log.txt trên USB.
+- Lỡ mất điện hoặc tắt máy giữa chừng: cắm lại USB và chọn "Go tat ca" lần nữa.
+
+Bản sao lưu của các gói vẫn được giữ trong /data_persist để cứu khi cần. Chúng không chạy và không ảnh hưởng đến xe.
