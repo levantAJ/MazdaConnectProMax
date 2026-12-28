@@ -25,7 +25,7 @@ local DIST = { ["0"] = true, ["200"] = true, ["300"] = true, ["500"] = true, ["1
 -- one key per switch and set: croad, cshort, cdist for the city, hroad, hshort, hdist for the highway
 -- a notice when the battery charge is below this many percent; 0 = none
 local BATTERY = { ["0"] = true, ["50"] = true, ["60"] = true, ["70"] = true }
-local ALLOWED = { battery = BATTERY, mode = MODES, off = BIN, touch = BIN, warn = BIN, cdist = DIST, hdist = DIST }
+local ALLOWED = { battery = BATTERY, full = BIN, mode = MODES, off = BIN, touch = BIN, warn = BIN, cdist = DIST, hdist = DIST }
 for _, k in ipairs(FLAGS) do
     if not FIXED[k] then ALLOWED["c" .. k], ALLOWED["h" .. k] = BIN, BIN end
 end
@@ -77,6 +77,10 @@ local function replace(path, text, flash)
     if ok and flash and not run("fsync '" .. path .. ".new'") then run("sync") end
     return ok and os.rename(path .. ".new", path) and slurp(path) == text
 end
+local function number_in(name, list, default)
+    local p = (slurp(DIR .. "/" .. name) or ""):match("^(%d+)\n$")
+    return p and list[p] and p or default
+end
 local function pack_set(c, p)
     local s = ""
     for _, k in ipairs(FLAGS) do s = s .. c[p .. k] end
@@ -85,8 +89,16 @@ end
 local function write_cfg(c)
     local text = "v2" .. (c.off == "1" and "X" or " ") .. c.mode .. " " .. pack_set(c, "c") .. " " .. pack_set(c, "h") .. "\n"
     -- flash first, then the copy in memory that the HUD library reads
+    local live = text
+    if number_in("full", BIN, "0") == "1" then
+        -- arrow, distance and street name at any distance, in both sets; what was chosen stays on flash
+        local f = {}
+        for k, v in pairs(c) do f[k] = v end
+        f.croad, f.hroad, f.cdist, f.hdist = "1", "1", "0", "0"
+        live = text:sub(1, 5) .. pack_set(f, "c") .. " " .. pack_set(f, "h") .. "\n"
+    end
     if slurp(CFG) ~= text and not replace(CFG, text, true) then return false end
-    return slurp(LIVE) == text or replace(LIVE, text, false)
+    return slurp(LIVE) == live or replace(LIVE, live, false)
 end
 -- "disable" = the speed lock is off = touch works while driving; the key does
 -- not exist until it is first set, and the car then behaves as "enable"
@@ -105,11 +117,8 @@ local function warn_state()
     if not s or not s:find("Disclaimer", 1, true) then return "null" end
     return s:find("// No More Disclaimer", 1, true) and "1" or "0"
 end
-local function number_in(name, list, default)
-    local p = (slurp(DIR .. "/" .. name) or ""):match("^(%d+)\n$")
-    return p and list[p] and p or default
-end
 local function set(k, v)
+    if k == "full" then return replace(DIR .. "/full", v .. "\n", true) and write_cfg(read_cfg()) end
     if k == "battery" then return replace(DIR .. "/" .. k, v .. "\n", true) end
     if k == "touch" then
         local mode = v == "1" and "disable" or "enable"
@@ -221,8 +230,8 @@ local function handle(line)
         return "{" .. table.concat(j, ",") .. ',"dist":' .. c[p .. "dist"] .. "}"
     end
     local auto = (slurp(RUN .. "/auto") or ""):sub(1, 1) == "H" and "H" or "C"
-    return string.format('if(window.HUDMENU_REPLY){HUDMENU_REPLY(%s,{"ok":%s,"off":%s,"mode":"%s","auto":"%s","c":%s,"h":%s,' ..
-        '"touch":%s,"warn":%s,"battery":%s,"low":%s,"pending":%s});}\n', id, tostring(ok and true or false), c.off, c.mode, auto,
+    return string.format('if(window.HUDMENU_REPLY){HUDMENU_REPLY(%s,{"ok":%s,"off":%s,"full":%s,"mode":"%s","auto":"%s","c":%s,"h":%s,' ..
+        '"touch":%s,"warn":%s,"battery":%s,"low":%s,"pending":%s});}\n', id, tostring(ok and true or false), c.off, number_in("full", BIN, "0"), c.mode, auto,
         set_json("c"), set_json("h"), t, warn_state(), number_in("battery", BATTERY, "50"),
         tostring(slurp(RUN .. "/battery") ~= nil), tostring(pending))
 end

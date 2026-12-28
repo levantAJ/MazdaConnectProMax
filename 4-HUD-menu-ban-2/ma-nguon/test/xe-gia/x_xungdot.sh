@@ -35,7 +35,7 @@ plug hudgoc 0; fire >/dev/null 2>&1; plug cpu 0; fire >/dev/null 2>&1; plug nodi
 all() { find / -xdev \( -path /proc -o -path /sys -o -path /car -o -path /src -o -path /dev -o -path /tmp/mnt/sda1 \) -prune -o \( -type f -o -type l \) -print | grep -v '^/w_fail$' | sort | xargs md5sum 2>/dev/null; }
 all > /car/f0; ps | awk '{$1="";print}' | sort > /car/p0
 plug moi 0; fire >/dev/null 2>&1; boot; sleep 15
-for r in 'set.js?k=cdist&v=500&' 'set.js?k=cdist&v=0&' 'set.js?k=mode&v=1&' 'set.js?k=mode&v=0&' 'set.js?k=off&v=1&' 'set.js?k=off&v=0&' 'set.js?k=battery&v=60&' 'set.js?k=touch&v=0&' 'set.js?k=warn&v=0&' 'set.js?k=warn&v=1&' 'trips.js?' 'health.js?'; do has "$r" "$(get "$r")" '"ok":true'; done
+for r in 'set.js?k=cdist&v=500&' 'set.js?k=cdist&v=0&' 'set.js?k=mode&v=1&' 'set.js?k=mode&v=0&' 'set.js?k=full&v=1&' 'set.js?k=full&v=0&' 'set.js?k=off&v=1&' 'set.js?k=off&v=0&' 'set.js?k=battery&v=60&' 'set.js?k=touch&v=0&' 'set.js?k=warn&v=0&' 'set.js?k=warn&v=1&' 'trips.js?' 'health.js?'; do has "$r" "$(get "$r")" '"ok":true'; done
 get 'set.js?k=touch&v=1&' >/dev/null      # no nvram here to read it back from: svc.py checks that
 all > /car/f1
 diff /car/f0 /car/f1 | awk '/^[-+][0-9a-f]/ {print $2}' | sort -u > /car/changed

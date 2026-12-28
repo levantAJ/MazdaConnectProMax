@@ -37,7 +37,7 @@ if __name__=='__main__':
     live=lambda:rd('/tmp/hud-menu/hud.cfg')==rd(cfg)
     init=lambda:subprocess.run([B+'/test/lua51.py',T+'/data_persist/hud-menu/menu.lua','init'],env=env,capture_output=True)
     P=lambda **k:dict(dict(road=1,short=1,dist=0),**k)
-    d=dict(ok=True,off=0,mode='A',auto='C',c=P(),h=P(dist=5000),touch=1,warn=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
+    d=dict(ok=True,off=0,full=0,mode='A',auto='C',c=P(),h=P(dist=5000),touch=1,warn=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
     w('/tmp/hud-menu/auto','H\n'); d['auto']='H'
     for q in 'ch':
         for k,v in(('road',0),('short',0),('dist',200),('dist',10000)):
@@ -46,6 +46,15 @@ if __name__=='__main__':
     for v,x in((2,'H'),(1,'C'),(0,'A')): d['mode']=x; assert get(f'set.js?k=mode&v={v}&id=2')==d
     d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and rd(cfg)=='v2XA 10000 10000 10000 10000\n'
     d['off']=0; assert get('set.js?k=off&v=0&id=2')==d and rd(cfg)=='v2 A 10000 10000 10000 10000\n' and os.stat(T+cfg).st_mode&0o777==0o644
+    # always everything: only the copy the HUD reads changes, the choices stay
+    lv=lambda:rd('/tmp/hud-menu/hud.cfg'); was=rd(cfg)
+    d['full']=1; assert get('set.js?k=full&v=1&id=2')==d and rd(cfg)==was and lv()=='v2 A 11000 00000 11000 00000\n',lv()
+    d['h']['short']=1; assert get('set.js?k=hshort&v=1&id=2')==d and lv()=='v2 A 11000 00000 11100 00000\n'
+    os.remove(T+'/tmp/hud-menu/hud.cfg'); init(); assert lv()=='v2 A 11000 00000 11100 00000\n'
+    d['mode']='H'; assert get('set.js?k=mode&v=2&id=2')==d and lv()=='v2 H 11000 00000 11100 00000\n'; d['mode']='A'; get('set.js?k=mode&v=0&id=2')
+    d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and lv()[:4]=='v2XA'; d['off']=0; assert get('set.js?k=off&v=0&id=2')==d
+    w('/data_persist/hud-menu/full','2;x\n'); assert get('get.js?id=2')['full']==0; w('/data_persist/hud-menu/full','1\n')
+    d['full']=0; d['h']['short']=0; get('set.js?k=hshort&v=0&id=2'); assert get('set.js?k=full&v=0&id=2')==d and rd(cfg)==was and live()
     w(cfg,'n=1 r=0 d=500 s=1\n'); d.update(c=P(road=0,dist=500),h=P(road=0,dist=500)); assert get('get.js?id=1')==d
     assert rd(cfg)[0]=='n'; init(); assert rd(cfg)=='v2 A 10100 00500 10100 00500\n' and live() and get('get.js?id=1')==d
     os.remove(T+'/tmp/hud-menu/hud.cfg'); t0=os.stat(T+cfg).st_ino; init(); assert live() and os.stat(T+cfg).st_ino==t0 and os.stat(T+'/tmp/hud-menu/hud.cfg').st_mode&0o777==0o644

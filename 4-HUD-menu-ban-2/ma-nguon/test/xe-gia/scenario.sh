@@ -48,10 +48,11 @@ is "settings" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05
 echo "== first boot"
 boot; sleep 1; is "settings in memory at once" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05000"
 [ ! -e /tmp/vietmap-ble-radio ] && ok "Bluetooth path left alone" || bad "radio touched"
-sleep 14; has "service answers" "$(get get.js?)" '"ok":true,"off":0,"mode":"A","auto":"C"'
+sleep 14; has "service answers" "$(get get.js?)" '"ok":true,"off":0,"full":0,"mode":"A","auto":"C"'
 has "no trips yet" "$(get trips.js?)" '"trips":[]'; has "health" "$(get health.js?)" '"health":[80,88,31]'
 has "set" "$(get 'set.js?k=hdist&v=2000&')" '"dist":2000'; is "saved" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 02000"
 is "in memory" "$(cat /tmp/hud-menu/hud.cfg)" "$(cat /data_persist/hud-menu/hud.cfg)"
+has "always everything" "$(get 'set.js?k=full&v=1&')" '"full":1'; is "the HUD reads it" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 00000"; boot; sleep 14; is "kept over a restart" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 00000"; has "back" "$(get 'set.js?k=full&v=0&')" '"full":0'; is "own choice again" "$(cat /tmp/hud-menu/hud.cfg)" "$(cat /data_persist/hud-menu/hud.cfg)"
 has "touch off" "$(get 'set.js?k=touch&v=0&')" '"ok"'; is "price refused" "$(get 'set.js?k=price&v=20500&')" ""; echo 20500 > /data_persist/hud-menu/price
 has "notice back" "$(get 'set.js?k=warn&v=0&')" '"ok":true'; is "app file as stock" "$(md5sum < /jci/gui/apps/system/js/systemApp.js)" "$(md5sum < /src/systemApp.js)"
 has "notice hidden again" "$(get 'set.js?k=warn&v=1&')" '"warn":1'; is "same as before" "$(md5sum < /jci/gui/apps/system/js/systemApp.js)" "$(md5sum < /car/app.before)"

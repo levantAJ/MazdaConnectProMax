@@ -10,9 +10,10 @@ CÀI
 4. Chờ khoảng 1 phút, vào Applications (Ứng dụng) > Cài đặt mở rộng.
 
 TRONG MENU
-- Cài đặt HUD: chế độ, chế độ đô thị, chế độ cao tốc, tắt toàn bộ mod HUD.
+- Cài đặt HUD: chế độ, chế độ đô thị, chế độ cao tốc, luôn hiện đủ chỉ đường, tắt toàn bộ mod HUD.
   Mặc định chỉ đường: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
   Mỗi chế độ có: Tên đường, Rút gọn tên đường, Chỉ hiện khi còn dưới (khoảng cách).
+  Luôn hiện đủ chỉ đường: bật thì mũi tên, khoảng cách và tên đường luôn hiện ở cả hai chế độ, dù còn bao xa. Mặc định tắt.
   Chỉ đường CarPlay luôn bật, chỉ tắt khi chọn "Tắt toàn bộ mod HUD".
 - Nhật ký chuyến đi, Sức khỏe xe: xem bên dưới.
 - Cho phép chạm khi xe chạy: đổi xong phải chọn "Khởi động lại để áp dụng".

@@ -9,4 +9,5 @@ json.dump([fr('Tắt "Rút gọn tên đường"',(1,1,0,0,0,0),35,3000,1,50,'Đ
 fr('Bật "Rút gọn tên đường"',C,35,3000,1,50,'Đường Nguyễn Văn Linh',42,m='C'),
 fr('Chế độ cao tốc: còn 8 km, chưa hiện chỉ đường',C,35,80,3,120,'Cao tốc Long Thành',98,h=H_,m='H'),
 fr('Chế độ cao tốc: còn 2.5 km, hiện chỉ đường',C,35,25,3,120,'Cao tốc Long Thành',98,h=H_,m='H'),
+fr('Bật "Luôn hiện đủ chỉ đường": cao tốc, còn 8 km',C,35,80,3,120,'Cao tốc Long Thành',98,h=C,m='H'),
 fr('Bật "Tắt toàn bộ mod HUD"',C,35,3000,1,50,'Quốc lộ 1A',42,x='X')],open('shots/hud.json','w'),ensure_ascii=False)

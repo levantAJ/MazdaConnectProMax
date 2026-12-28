@@ -9,7 +9,7 @@
     var SERVER = window.HUDMENU_SERVER || "http://127.0.0.1:8767/";
     var LIST_JS = "common/controls/List2/js/List2Ctrl.js", LIST_CSS = "common/controls/List2/css/List2Ctrl.css";
     var T = {
-        title: "Cài đặt mở rộng", hud: "Cài đặt HUD", mode: "Chế độ", off: "Tắt toàn bộ mod HUD", c: "Chế độ đô thị", h: "Chế độ cao tốc", road: "Tên đường", dist: "Chỉ hiện khi còn dưới",
+        title: "Cài đặt mở rộng", hud: "Cài đặt HUD", mode: "Chế độ", off: "Tắt toàn bộ mod HUD", full: "Luôn hiện đủ chỉ đường", c: "Chế độ đô thị", h: "Chế độ cao tốc", road: "Tên đường", dist: "Chỉ hiện khi còn dưới",
         short: "Rút gọn tên đường",
         trips: "Nhật ký chuyến đi", trip: "Chuyến đi", d7: "7 ngày qua", d30: "30 ngày qua", live: "Chuyến này", noTrip: "Chưa có chuyến nào", noSpeed: "Chưa đọc được tốc độ xe",
         from: "Bắt đầu", to: "Kết thúc", count: "Số chuyến", km: "Quãng đường", run: "Thời gian chạy", stop: "Thời gian dừng", avg: "Tốc độ trung bình", max: "Tốc độ cao nhất", noDate: "Không rõ ngày", use: "Mức tiêu thụ", fuel: "Xăng đã dùng",
@@ -179,9 +179,10 @@
         if (page === "trips") { return { title: T.trips, items: tripsPage() }; }
         if (page === "trip") { return { title: pick.title, items: tripPage() }; }
         if (page === "prof") {
-            r = [toggle("road", false, p), toggle("short", !p.road, p), more("dist", textOf(DIST, p.dist))];
+            r = st.full ? [toggle("road", true, { road: 1 }), toggle("short", false, p), more("dist", textOf(DIST, 0), true)] :
+                [toggle("road", false, p), toggle("short", !p.road, p), more("dist", textOf(DIST, p.dist))];
         } else if (page === "hud") {
-            r = [more("mode", modeText(), st.off), more("c", "", st.off), more("h", "", st.off), toggle("off")];
+            r = [more("mode", modeText(), st.off), more("c", "", st.off), more("h", "", st.off), toggle("full", st.off), toggle("off")];
         } else {
             r = [more("hud", ""), more("trips", ""), more("health", st.low ? T.weak : ""), toggle("touch"), toggle("warn")];
             // always there, so the list keeps its shape and is not drawn anew

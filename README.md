@@ -30,6 +30,7 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
 
 - **Chế độ:** Auto, Đô thị hoặc Cao tốc. Auto chuyển sang Cao tốc khi chạy từ 80 km/h khoảng 20 giây, về Đô thị khi chạy dưới 50 km/h trong 3 phút.
 - Mỗi chế độ có cài đặt riêng: tên đường, rút gọn tên đường, khoảng cách bắt đầu hiện chỉ đường. Mặc định: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
+- **Luôn hiện đủ chỉ đường:** mũi tên, khoảng cách và tên đường luôn hiện ở cả hai chế độ, không giới hạn khoảng cách. Mặc định tắt. Khi tắt, các lựa chọn riêng của từng chế độ được dùng lại.
 - **Tắt toàn bộ mod HUD:** tắt tạm mà không cần gỡ.
 - Không có biển giới hạn tốc độ.
 
@@ -45,6 +46,10 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
 <tr>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-5-khoang-cach.png" alt="Khoảng cách bắt đầu hiện chỉ đường"><br>Khoảng cách bắt đầu hiện chỉ đường</td>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-6-tat-het.png" alt="Khi tắt toàn bộ mod HUD"><br>Khi tắt toàn bộ mod HUD</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-13-luon-hien.png" alt="Bật &quot;Luôn hiện đủ chỉ đường&quot;"><br>Bật &quot;Luôn hiện đủ chỉ đường&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-14-cao-toc-luon-hien.png" alt="Chế độ cao tốc khi đang bật &quot;Luôn hiện&quot;"><br>Chế độ cao tốc khi đang bật &quot;Luôn hiện&quot;</td>
 </tr>
 </table>
 
@@ -89,7 +94,8 @@ HUD thiếu một số chữ có dấu nên dùng chữ gần giống, ví dụ 
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-4.png" alt="Chế độ cao tốc: còn 2.5 km, hiện chỉ đường"><br>Chế độ cao tốc: còn 2.5 km, hiện chỉ đường</td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-5.png" alt="Bật &quot;Tắt toàn bộ mod HUD&quot;"><br>Bật &quot;Tắt toàn bộ mod HUD&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-5.png" alt="Bật &quot;Luôn hiện đủ chỉ đường&quot;: cao tốc, còn 8 km"><br>Bật &quot;Luôn hiện đủ chỉ đường&quot;: cao tốc, còn 8 km</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-6.png" alt="Bật &quot;Tắt toàn bộ mod HUD&quot;"><br>Bật &quot;Tắt toàn bộ mod HUD&quot;</td>
 </tr>
 </table>
 

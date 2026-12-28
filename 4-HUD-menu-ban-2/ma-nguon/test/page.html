@@ -25,7 +25,7 @@ var sel=function(){app._contextTable.Applications.controlProperties.List2Ctrl.se
  var R=function(){return rows().join("|")},Z=function(m){return new Promise(function(r){setTimeout(r,m)})},B=function(){framework.common.handleControllerEvent("goBack")};
  var M="Cài đặt HUD=|Nhật ký chuyến đi=|Sức khỏe xe=|Cho phép chạm khi xe chạy=Bat|Ẩn cảnh báo khởi động=Bat|Khởi động lại để áp dụng= (mo)",title=function(){return cur.o.title.text1};
  sel();await wait(has("Cài đặt HUD="),"open");A(R()===M&&title()==="Cài đặt mở rộng","root");tap("Cài đặt HUD");A(title()==="Cài đặt HUD","hud title");
- A(R()==="Chế độ=Auto (Đô thị)|Chế độ đô thị=|Chế độ cao tốc=|Tắt toàn bộ mod HUD=Tat","hud page");
+ A(R()==="Chế độ=Auto (Đô thị)|Chế độ đô thị=|Chế độ cao tốc=|Luôn hiện đủ chỉ đường=Tat|Tắt toàn bộ mod HUD=Tat","hud page");
  tap("Chế độ");A(R()==="Auto=*|Đô thị=|Cao tốc=","modes");tap("Cao tốc");await Z(500);A(rows()[2]==="Cao tốc=*"&&rows()[0]==="Auto=","mode radio");B();A(rows()[0]==="Chế độ=Cao tốc","mode shown");
  tap("Chế độ");A(cur.o.focussedItem===2,"focus on choice");tap("Auto");B();
  tap("Chế độ cao tốc");A(R()==="Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=5 km","highway set");
@@ -33,7 +33,9 @@ var sel=function(){app._contextTable.Applications.controlProperties.List2Ctrl.se
  tap("Tên đường",2);await wait(has("Rút gọn tên đường=Bat (mo)"),"grey");cur.o.selectCallback(cur,"cshort",{additionalData:2});cur.o.selectCallback(cur,"short",{additionalData:2});await Z(300);A(has("Rút gọn tên đường=Bat (mo)")(),"greyed row does nothing");
  tap("Tên đường",1);tap("Rút gọn tên đường",2);tap("Tên đường",2);await Z(1500);A(R()==="Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","quick taps");
  B();A(cur.o.focussedItem===2,"hud focus");tap("Chế độ đô thị");A(R()==="Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=Luôn hiện","city set untouched");B();
- tap("Tắt toàn bộ mod HUD",1);await wait(has("Chế độ cao tốc= (mo)"),"all off");tap("Chế độ cao tốc");A(rows().length===4&&rows()[3]==="Tắt toàn bộ mod HUD=Bat","sets closed while off");tap("Tắt toàn bộ mod HUD",2);await wait(has("Chế độ cao tốc="),"all on");B();A(R()===M&&cur.o.focussedItem===0,"back to root");
+ tap("Luôn hiện đủ chỉ đường",1);await Z(600);tap("Chế độ cao tốc");A(R()==="Tên đường=Bat (mo)|Rút gọn tên đường=Tat|Chỉ hiện khi còn dưới=Luôn hiện (mo)","full");tap("Chỉ hiện khi còn dưới");A(title()==="Chế độ cao tốc","closed while full");B();
+ tap("Luôn hiện đủ chỉ đường",2);await Z(600);tap("Chế độ cao tốc");A(R()==="Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","choices back");B();
+ tap("Tắt toàn bộ mod HUD",1);await wait(has("Chế độ cao tốc= (mo)"),"all off");tap("Chế độ cao tốc");A(rows().length===5&&rows()[3]==="Luôn hiện đủ chỉ đường=Tat (mo)"&&rows()[4]==="Tắt toàn bộ mod HUD=Bat","sets closed while off");tap("Tắt toàn bộ mod HUD",2);await wait(has("Chế độ cao tốc="),"all on");B();A(R()===M&&cur.o.focussedItem===0,"back to root");
  tap("Nhật ký chuyến đi");A(title()==="Nhật ký chuyến đi"&&rows().length===1,"trips wait");await wait(has("Chuyến này=8,3 km"),"trips");
  A(R()==="7 ngày qua=63,0 km|30 ngày qua=125 km|Chuyến này=8,3 km|"+["25/12 07:53=12,4 km","24/12 01:20=42,4 km","14/12 08:53=61,8 km"].join("|"),"trip list");
  tap("25/12 07:53");A(title()==="25/12 07:53"&&R()==="Quãng đường=12,4 km|Mức tiêu thụ=8,5 L/100 km|Xăng đã dùng=1,05 lít|Thời gian chạy=25 phút|Thời gian dừng=7 phút|Tốc độ trung bình=23 km/h|Tốc độ cao nhất=62 km/h|Bắt đầu=25/12 07:53|Kết thúc=25/12 08:25","trip");
