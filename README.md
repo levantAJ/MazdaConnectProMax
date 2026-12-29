@@ -3,7 +3,7 @@
 Thêm mục **Cài đặt mở rộng** vào Applications trên màn hình Mazda Connect: chỉnh HUD khi dùng CarPlay, nhật ký chuyến đi, sức khỏe xe, chạm khi xe chạy, ẩn cảnh báo khởi động.
 
 - **Dành cho:** Mazda CX-5 Premium Exclusive (9/2023), Mazda Connect `74.00.324 4A N`, có HUD kính lái, dùng CarPlay. Xe hoặc phiên bản khác thì chưa kiểm tra.
-- **Tình trạng (27/12/2026):** đạt mọi bài kiểm tra trên máy tính, **chưa chạy trên xe thật**.
+- **Tình trạng (29/12/2026):** bản trước đã cài và chạy trên xe. Bản này sửa các lỗi gặp trên xe, đạt mọi bài kiểm tra trên máy tính, **chưa chạy trên xe thật**.
 - Đây là bản tự làm, không phải của Mazda. Cài lúc đỗ xe và tự chịu rủi ro.
 
 ## Cài đặt
@@ -26,11 +26,15 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
 </tr>
 </table>
 
+**Chống nháy khi nổ máy** (luôn chạy, không có trong menu): lúc mới nổ máy, màn hình chính của Mazda bị che đen trong lúc chờ CarPlay, tối đa 5 giây. Chạm màn hình hoặc xoay núm là hiện lại ngay. Camera lùi, cuộc gọi và CarPlay không bị che.
+
 ### Cài đặt HUD
 
-- **Chế độ:** Auto, Đô thị hoặc Cao tốc. Auto chuyển sang Cao tốc khi chạy từ 80 km/h khoảng 20 giây, về Đô thị khi chạy dưới 50 km/h trong 3 phút.
-- Mỗi chế độ có cài đặt riêng: tên đường, rút gọn tên đường, khoảng cách bắt đầu hiện chỉ đường. Mặc định: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
-- **Luôn hiện đủ chỉ đường:** mũi tên, khoảng cách và tên đường luôn hiện ở cả hai chế độ, không giới hạn khoảng cách. Mặc định tắt. Khi tắt, các lựa chọn riêng của từng chế độ được dùng lại.
+- **Chế độ:** Auto, Đô thị, Cao tốc hoặc Luôn hiện.
+  - **Luôn hiện:** mũi tên, khoảng cách và tên đường luôn hiện, dù còn bao xa. Cài đặt của Đô thị và Cao tốc được giữ nguyên, dùng lại khi chọn chế độ khác. Rút gọn tên đường theo cài đặt của Đô thị.
+  - **Auto:** chuyển sang Cao tốc khi chạy từ 80 km/h khoảng 20 giây, về Đô thị khi chạy dưới 50 km/h trong 3 phút.
+- Đô thị và Cao tốc có cài đặt riêng: ẩn hoặc hiện mũi tên, khoảng cách, tên đường; rút gọn tên đường; khoảng cách bắt đầu hiện chỉ đường. Mặc định: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
+- Thanh vạch do HUD tự vẽ từ khoảng cách, không có lệnh riêng, nên ẩn hoặc hiện cùng khoảng cách.
 - **Tắt toàn bộ mod HUD:** tắt tạm mà không cần gỡ.
 - Không có biển giới hạn tốc độ.
 
@@ -48,8 +52,8 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-6-tat-het.png" alt="Khi tắt toàn bộ mod HUD"><br>Khi tắt toàn bộ mod HUD</td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-13-luon-hien.png" alt="Bật &quot;Luôn hiện đủ chỉ đường&quot;"><br>Bật &quot;Luôn hiện đủ chỉ đường&quot;</td>
-<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-14-cao-toc-luon-hien.png" alt="Chế độ cao tốc khi đang bật &quot;Luôn hiện&quot;"><br>Chế độ cao tốc khi đang bật &quot;Luôn hiện&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-13-luon-hien.png" alt="Chọn chế độ &quot;Luôn hiện&quot;"><br>Chọn chế độ &quot;Luôn hiện&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-15-an-mui-ten.png" alt="Tắt &quot;Mũi tên&quot; ở Chế độ cao tốc"><br>Tắt &quot;Mũi tên&quot; ở Chế độ cao tốc</td>
 </tr>
 </table>
 
@@ -94,19 +98,27 @@ HUD thiếu một số chữ có dấu nên dùng chữ gần giống, ví dụ 
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-4.png" alt="Chế độ cao tốc: còn 2.5 km, hiện chỉ đường"><br>Chế độ cao tốc: còn 2.5 km, hiện chỉ đường</td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-5.png" alt="Bật &quot;Luôn hiện đủ chỉ đường&quot;: cao tốc, còn 8 km"><br>Bật &quot;Luôn hiện đủ chỉ đường&quot;: cao tốc, còn 8 km</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-5.png" alt="Chế độ &quot;Luôn hiện&quot;: còn 8 km vẫn hiện"><br>Chế độ &quot;Luôn hiện&quot;: còn 8 km vẫn hiện</td>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-6.png" alt="Bật &quot;Tắt toàn bộ mod HUD&quot;"><br>Bật &quot;Tắt toàn bộ mod HUD&quot;</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-7.png" alt="Tắt &quot;Mũi tên&quot;"><br>Tắt &quot;Mũi tên&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-8.png" alt="Tắt &quot;Khoảng cách và thanh vạch&quot;"><br>Tắt &quot;Khoảng cách và thanh vạch&quot;</td>
 </tr>
 </table>
 
 ## Gỡ
 
 - **Chỉ gỡ menu:** cắm lại USB cài đặt, chọn **Go bo**. Nhật ký cũng bị xóa.
-- **Gỡ sạch cả HUD:** làm theo [5-Go-sach-HUD](5-Go-sach-HUD/HUONG-DAN.txt). Không dùng nút Uninstall của gói HUD gốc, nó sẽ báo lỗi.
+- **Gỡ tất cả:** dùng [6-Go-tat-ca](6-Go-tat-ca/HUONG-DAN.txt), bấm một nút là gỡ cả menu, HUD, CPU Optimizer, ẩn cảnh báo và cho phép chạm khi xe chạy.
+- **Chỉ gỡ HUD:** làm theo [5-Go-sach-HUD](5-Go-sach-HUD/HUONG-DAN.txt). Không dùng nút Uninstall của gói HUD gốc, nó sẽ báo lỗi.
+- **Lên bản mới:** không cần gỡ, cứ cài đè.
 
 ## Khi có lỗi
 
-Cắm USB cài đặt, chọn **Huy**, rồi lấy file `hud-menu-log.txt` trên USB. File có số liệu 5 chuyến gần nhất. Nếu lỗi lúc cài HUD, lấy thêm các file `mazda-map-hud-log.*`.
+HUD không hiện chỉ đường dù CarPlay đã kết nối: **đừng tắt máy vội**, làm theo bước dưới để log ghi lại trạng thái HUD, sau đó mới tắt máy và nổ lại.
+
+Cắm USB cài đặt, chọn **Huy**, rồi lấy file `hud-menu-log.txt` trên USB. File có số liệu 5 chuyến gần nhất và trạng thái HUD, không có tên đường. Nếu lỗi lúc cài HUD, lấy thêm các file `mazda-map-hud-log.*`.
 
 ## Các thư mục
 
@@ -118,6 +130,7 @@ Cắm USB cài đặt, chọn **Huy**, rồi lấy file `hud-menu-log.txt` trên
 | [3-HUD-ban-goc](3-HUD-ban-goc/) | Gói HUD gốc |
 | [**4-HUD-menu-ban-2**](4-HUD-menu-ban-2/) | **Bản đang dùng:** file zip, hướng dẫn, hình, mã nguồn |
 | [5-Go-sach-HUD](5-Go-sach-HUD/) | Gói để gỡ sạch HUD |
+| [6-Go-tat-ca](6-Go-tat-ca/) | Gói gỡ tất cả trong một lần |
 | [hinh-minh-hoa](hinh-minh-hoa/) | Hình mẫu của MZD Tweaks, dùng để tham khảo |
 
 Mỗi lần chỉ chép **một** gói vào USB, vì gói nào cũng có file `run.sh`.

@@ -36,31 +36,38 @@ if __name__=='__main__':
     w('/tmp/hud-menu/touch-boot','disable\n'); w(K+'lvds_speed_restriction','disable\0\n')
     live=lambda:rd('/tmp/hud-menu/hud.cfg')==rd(cfg)
     init=lambda:subprocess.run([B+'/test/lua51.py',T+'/data_persist/hud-menu/menu.lua','init'],env=env,capture_output=True)
-    P=lambda **k:dict(dict(road=1,short=1,dist=0),**k)
-    d=dict(ok=True,off=0,full=0,mode='A',auto='C',c=P(),h=P(dist=5000),touch=1,warn=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
+    P=lambda **k:dict(dict(arrow=1,num=1,road=1,short=1,dist=0),**k)
+    d=dict(ok=True,off=0,mode='A',auto='C',c=P(),h=P(dist=5000),touch=1,warn=0,battery=50,low=False,pending=False); assert get('get.js?id=1&_=123')==d,get('get.js?id=1')
     w('/tmp/hud-menu/auto','H\n'); d['auto']='H'
     for q in 'ch':
-        for k,v in(('road',0),('short',0),('dist',200),('dist',10000)):
+        for k,v in(('arrow',0),('num',0),('arrow',1),('num',1),('road',0),('short',0),('dist',200),('dist',10000)):
             d[q][k]=v; assert get(f'set.js?k={q}{k}&v={v}&id=2&_=9')==d,(q,k)
     assert live()
     for v,x in((2,'H'),(1,'C'),(0,'A')): d['mode']=x; assert get(f'set.js?k=mode&v={v}&id=2')==d
     d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and rd(cfg)=='v2XA 10000 10000 10000 10000\n'
     d['off']=0; assert get('set.js?k=off&v=0&id=2')==d and rd(cfg)=='v2 A 10000 10000 10000 10000\n' and os.stat(T+cfg).st_mode&0o777==0o644
-    # always everything: only the copy the HUD reads changes, the choices stay
-    lv=lambda:rd('/tmp/hud-menu/hud.cfg'); was=rd(cfg)
-    d['full']=1; assert get('set.js?k=full&v=1&id=2')==d and rd(cfg)==was and lv()=='v2 A 11000 00000 11000 00000\n',lv()
-    d['h']['short']=1; assert get('set.js?k=hshort&v=1&id=2')==d and lv()=='v2 A 11000 00000 11100 00000\n'
-    os.remove(T+'/tmp/hud-menu/hud.cfg'); init(); assert lv()=='v2 A 11000 00000 11100 00000\n'
-    d['mode']='H'; assert get('set.js?k=mode&v=2&id=2')==d and lv()=='v2 H 11000 00000 11100 00000\n'; d['mode']='A'; get('set.js?k=mode&v=0&id=2')
-    d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and lv()[:4]=='v2XA'; d['off']=0; assert get('set.js?k=off&v=0&id=2')==d
-    w('/data_persist/hud-menu/full','2;x\n'); assert get('get.js?id=2')['full']==0; w('/data_persist/hud-menu/full','1\n')
-    d['full']=0; d['h']['short']=0; get('set.js?k=hshort&v=0&id=2'); assert get('set.js?k=full&v=0&id=2')==d and rd(cfg)==was and live()
+    # mode "always": only the copy the HUD reads changes, the sets stay and can still be changed
+    lv=lambda:rd('/tmp/hud-menu/hud.cfg'); was=rd(cfg); full='/data_persist/hud-menu/full'
+    d['mode']='F'; assert get('set.js?k=mode&v=3&id=2')==d and rd(cfg)==was and lv()=='v2 C 11000 00000 11000 00000\n',lv()
+    d['h'].update(short=1,arrow=0,dist=5000)
+    for k,v in(('hshort',1),('harrow',0),('hdist',5000)): r=get(f'set.js?k={k}&v={v}&id=2')
+    assert r==d and lv()=='v2 C 11000 00000 11000 00000\n' and rd(cfg)=='v2 A 10000 10000 10110 05000\n',rd(cfg)
+    d['c']['short']=1; assert get('set.js?k=cshort&v=1&id=2')==d and lv()=='v2 C 11100 00000 11100 00000\n'
+    os.remove(T+'/tmp/hud-menu/hud.cfg'); init(); assert lv()=='v2 C 11100 00000 11100 00000\n' and get('get.js?id=2')==d
+    d['off']=1; assert get('set.js?k=off&v=1&id=2')==d and lv()[:4]=='v2XC'; d['off']=0; assert get('set.js?k=off&v=0&id=2')==d
+    i0=os.stat(T+full).st_ino; assert get('set.js?k=mode&v=3&id=2')==d and os.stat(T+full).st_ino==i0    # chosen again: flash not written
+    for v,x in((2,'H'),(1,'C'),(0,'A')):
+        d['mode']=x; assert get(f'set.js?k=mode&v={v}&id=2')==d and live() and rd(full)=='0\n' and rd(cfg)=='v2 %s 10100 10000 10110 05000\n'%x
+        d['mode']='F'; assert get('set.js?k=mode&v=3&id=2')==d and lv()=='v2 C 11100 00000 11100 00000\n'
+    # the switch of the version before this one, left on: the same mode; a damaged file is none
+    w(full,'2;x\n'); assert get('get.js?id=2')['mode']=='A'; w(full,'1\n'); init(); assert get('get.js?id=2')==d
+    w(full,'0\n'); w(cfg,was); init(); d['mode']='A'
     w(cfg,'n=1 r=0 d=500 s=1\n'); d.update(c=P(road=0,dist=500),h=P(road=0,dist=500)); assert get('get.js?id=1')==d
     assert rd(cfg)[0]=='n'; init(); assert rd(cfg)=='v2 A 10100 00500 10100 00500\n' and live() and get('get.js?id=1')==d
     os.remove(T+'/tmp/hud-menu/hud.cfg'); t0=os.stat(T+cfg).st_ino; init(); assert live() and os.stat(T+cfg).st_ino==t0 and os.stat(T+'/tmp/hud-menu/hud.cfg').st_mode&0o777==0o644
-    # an older file with guidance off or the sign on: guidance is on, the sign is gone
-    for s in('v2 H 00001 00300 01101 05000\n','n=0 r=0 d=300 s=0\n'):
-        w(cfg,s); init(); assert live() and rd(cfg)==('v2 H 10000 00300 11100 05000\n' if s[0]=='v' else 'v2 A 10100 00300 10100 00300\n'),rd(cfg)
+    # an older file with guidance off or both parts hidden: guidance is on
+    for s in('v2 H 00011 00300 01101 05000\n','n=0 r=0 d=300 s=0\n'):
+        w(cfg,s); init(); assert live() and rd(cfg)==('v2 H 10011 00300 11101 05000\n' if s[0]=='v' else 'v2 A 10100 00300 10100 00300\n'),rd(cfg)
     w(cfg,'junk'); d['mode']='A'; d.update(c=P(),h=P(dist=5000)); assert get('get.js?id=1')==d
     d.update(touch=0,pending=True); assert get('set.js?k=touch&v=0&id=3')==d; assert rd(K+'bus_bcm_speed_restriction')=='enable\n'
     d.update(touch=1,pending=False); assert get('set.js?k=touch&v=1&id=3')==d
@@ -74,10 +81,11 @@ if __name__=='__main__':
     o=o.replace('/tmp/startup',T+'/tmp/startup').replace('/usr/bin/lua',B+'/test/lua51.py').replace('PATH=/usr/bin','PATH='+T+'/bin:/opt/homebrew/bin:/usr/bin').replace('sleep 5','sleep 0')
     w('/orig.sh',o); r=subprocess.run(['dash',T+'/orig.sh','enable'],capture_output=True); assert r.returncode==0,r
     d['warn']=1; assert get('get.js?id=6')==d; d['warn']=0; assert get('set.js?k=warn&v=0&id=5')==d and rd('/jci/gui/apps/system/js/systemApp.js')==SYS
+    assert get('log.js?d=n1d20h45c98&id=5')==d and rd('/tmp/hud-menu/start')=='n1d20h45c98\n'
     # failures are reported, with the real state
     w('/jci/scripts/set_lvds_speed_restriction_config.sh','#!/bin/sh\nexit 1\n',0o755); r=get('set.js?k=touch&v=0&id=7'); assert r['ok'] is False and r['touch']==1
     os.remove(T+'/jci/gui/apps/system/js/systemApp.js'); r=get('set.js?k=warn&v=1&id=8'); assert r['ok'] is False and r['warn'] is None
-    for bad in('set.js?k=battery&v=55&id=1','health.js','health.js?id=1;x','set.js?k=price&v=20500&id=1','set.js?k=price&v=0&id=1','set.js?k=cdist&v=700&id=1','set.js?k=croad&v=2&id=1','set.js?k=cnav&v=0&id=1','set.js?k=hspl&v=0&id=1','set.js?k=cquiet&v=1&id=1','set.js?k=mode&v=3&id=1','set.js?k=nav&v=1&id=1','set.js?k=foo&v=1&id=1','set.js?k=croad&v=1;reboot&id=1','get.js?id=1);alert(1','get.js','trips.js','trips.js?id=1234567890123','trips.js?id=1;x','../etc/passwd','get.js?id=1234567890123','set.js?k=croad&v=1'):
+    for bad in('log.js?d=x1&id=1','log.js?d=&id=1','log.js?d=h1;reboot&id=1','log.js?d='+'h1'*201+'&id=1','set.js?k=cover&v=0&id=1','set.js?k=carrow&v=2&id=1','set.js?k=num&v=0&id=1','set.js?k=battery&v=55&id=1','health.js','health.js?id=1;x','set.js?k=price&v=20500&id=1','set.js?k=price&v=0&id=1','set.js?k=cdist&v=700&id=1','set.js?k=croad&v=2&id=1','set.js?k=cnav&v=0&id=1','set.js?k=hspl&v=0&id=1','set.js?k=cquiet&v=1&id=1','set.js?k=mode&v=4&id=1','set.js?k=full&v=1&id=1','set.js?k=nav&v=1&id=1','set.js?k=foo&v=1&id=1','set.js?k=croad&v=1;reboot&id=1','get.js?id=1);alert(1','get.js','trips.js','trips.js?id=1234567890123','trips.js?id=1;x','../etc/passwd','get.js?id=1234567890123','set.js?k=croad&v=1'):
         assert req('GET /'+bad+' HTTP/1.1')==(400,''),bad
     assert req('POST /get.js?id=1 HTTP/1.1')[0]==400 and req('')[0]==400
     # the trip log

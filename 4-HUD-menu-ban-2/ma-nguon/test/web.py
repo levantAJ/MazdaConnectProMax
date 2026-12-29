@@ -12,7 +12,10 @@ class H(socketserver.BaseRequestHandler):
             x=s.request.recv(4096)
             if not x: return
             d+=x
-        s.request.sendall(subprocess.run([svc.B+'/test/lua51.py',svc.T+'/data_persist/hud-menu/menu.lua'],input=d,capture_output=True,env=svc.env).stdout)
+        r=subprocess.run([svc.B+'/test/lua51.py',svc.T+'/data_persist/hud-menu/menu.lua'],input=d,capture_output=True,env=svc.env)
+        if r.returncode or b' 200 ' not in r.stdout[:20] or r.stderr: print('BAD REPLY',d.split(b'\r\n')[0],r.returncode,r.stdout[:60],r.stderr[-400:],flush=True)
+        try: s.request.sendall(r.stdout)
+        except OSError as e: print('SEND FAILED',d.split(b'\r\n')[0],e,flush=True)
 class S(socketserver.ThreadingTCPServer): allow_reuse_address=True; daemon_threads=True
 s=S(('127.0.0.1',8767),H); threading.Thread(target=s.serve_forever,daemon=True).start()
 sys.exit(subprocess.run(['node','test/web_run.mjs']).returncode)

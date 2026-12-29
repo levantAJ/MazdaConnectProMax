@@ -8,10 +8,11 @@ struct msg2 { const char *name; u8 sync; };
 /* zero-filled memory after the library's own .bss */
 struct state { u32 seen; u32 view; u32 shift; u32 shown; char name[256]; };
 
-enum { NAV = 1, ROAD = 2, SHORT = 4 };
-/* hud.cfg (the copy in memory, never flash): "v2 A 11110 00000 11110 03000\n" = mode (A/C/H), then for the city
- * and the highway set: nav, road, short names, speed sign, sign only without
- * guidance; and the distance limit in metres. "v2X..." = all of it off */
+enum { NAV = 1, ROAD = 2, SHORT = 4, NOARROW = 8, NODIST = 16 };
+/* hud.cfg (the copy in memory, never flash): "v2 A 11100 00000 11100 05000\n" = mode (A/C/H), then for the city
+ * and the highway set: nav, road, short names, arrow hidden, distance hidden;
+ * and the distance limit in metres. "v2X..." = all of it off. The marks beside
+ * the distance have no field of their own: the HUD draws them from the distance. */
 enum { CFG_LEN = 29, CFG_PATH = 22 };
 
 static inline __attribute__((always_inline)) int sys3(int nr, int a, int b, int c) {
@@ -32,7 +33,7 @@ static inline __attribute__((always_inline)) u32 shifted(u32 sync, u32 shift) {
 }
 
 __attribute__((used)) void hud_filter1(struct disp *d, struct state *st, const char *paths) {
-    u32 on = 0x0f, limit = 0;                   /* bit 0 nav, 1 road, 2 short, 3 sign, 4 quiet */
+    u32 on = NAV | ROAD | SHORT, limit = 0;
     volatile char b[32];
     if (!d) return;
     if (slurp(paths, b, sizeof b) == CFG_LEN && b[0] == 'v' && b[1] == '2' && b[CFG_LEN - 1] == '\n') {
@@ -58,11 +59,13 @@ __attribute__((used)) void hud_filter1(struct disp *d, struct state *st, const c
     }
     if (!(on & 1) && (d->icon || d->dist)) { d->icon = 0; d->dist = 0; d->unit = 1; }
     st->shown = (on & 1) && (d->icon || d->dist);
-    if (!(on & 8) || ((on & 16) && st->shown)) { d->spl = 0; d->splunit = 0; }
+    if (on & NOARROW) d->icon = 0;
+    if (on & NODIST) { d->dist = 0; d->unit = 0; }      /* no unit: no "0 m" either */
+    d->spl = 0; d->splunit = 0;                         /* nothing on the car feeds the sign */
     {
         /* the HUD redraws the street line when the sync number changes, so a
          * line that appears, disappears or changes form needs a number of its own */
-        u32 view = (on & 1) ? NAV | ((on & 2) ? ROAD | (on & 4) : 0) : 0;
+        u32 view = (on & 1) ? NAV | (on & (NOARROW | NODIST)) | ((on & 2) ? ROAD | (on & 4) : 0) : 0;
         if (st->seen && st->view != view) st->shift = st->shift >= 6 ? 0 : st->shift + 1;
         st->seen = 1; st->view = view;
     }

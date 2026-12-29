@@ -40,7 +40,7 @@ stock() { snap > /car/end; diff /car/stock /car/end > /car/d1 && [ "$(touchkey)"
 changed_from_stock() { snap | diff /car/stock - >/dev/null && bad "$1: the packs are not on" || ok "$1: packs are on"; }
 echo "== everything on: 4 packs and the menu, used, running"
 packs; plug moi 0; fire >/dev/null 2>&1; boot; sleep 15; has "menu runs" "$(get get.js?)" '"ok":true'
-get 'set.js?k=warn&v=0&' >/dev/null; get 'set.js?k=warn&v=1&' >/dev/null; get 'set.js?k=touch&v=0&' >/dev/null; get 'set.js?k=touch&v=1&' >/dev/null; get 'set.js?k=full&v=1&' >/dev/null
+get 'set.js?k=warn&v=0&' >/dev/null; get 'set.js?k=warn&v=1&' >/dev/null; get 'set.js?k=touch&v=0&' >/dev/null; get 'set.js?k=touch&v=1&' >/dev/null; get 'set.js?k=mode&v=3&' >/dev/null
 printf '// other add-on\n' > /tmp/h; cat /data/integration/developer_mode_GuiConfig.js >> /tmp/h; cat /tmp/h > /data/integration/developer_mode_GuiConfig.js
 changed_from_stock before; is touch "$(touchkey)" disable
 plug gotatca 0; : > /car/log; : > /car/dialog; T0=$(date +%s); fire; echo "  took $(($(date +%s) - T0)) s"

@@ -21,10 +21,10 @@ hud_filter1:                            @ @hud_filter1
 	mov	r2, #32
 	bl	slurp
 	cmp	r0, #29
-	mov	r1, #15
+	mov	r1, #7
 	ldrbeq	r0, [sp, #8]
 	cmpeq	r0, #118
-	beq	.LBB0_12
+	beq	.LBB0_9
 .LBB0_2:
 	ldr	r3, [r4]
 	mov	r2, #1
@@ -38,32 +38,29 @@ hud_filter1:                            @ @hud_filter1
 .LBB0_4:
 	tst	r1, #8
 	str	r2, [r9, #12]
-	beq	.LBB0_6
-@ %bb.5:
-	and	r3, r1, #16
-	and	r2, r2, r3, lsr #4
-	cmp	r2, #1
-	bne	.LBB0_7
-.LBB0_6:
-	mov	r2, #0
-	strb	r2, [r4, #10]
-	strh	r2, [r4, #8]
-.LBB0_7:
+	movne	r2, #0
+	strne	r2, [r4]
+	tst	r1, #16
+	movne	r2, #0
+	strbne	r2, [r4, #6]
+	strhne	r2, [r4, #4]
 	mov	r2, #0
 	cmp	r0, #0
-	bne	.LBB0_9
-@ %bb.8:
-	and	r0, r1, #4
+	strb	r2, [r4, #10]
+	strh	r2, [r4, #8]
+	bne	.LBB0_6
+@ %bb.5:
+	and	r0, r1, #29
 	tst	r1, #2
-	orr	r2, r0, #3
-	movweq	r2, #1
-.LBB0_9:
+	orr	r2, r0, #2
+	andeq	r2, r1, #25
+.LBB0_6:
 	ldr	r0, [r9]
 	cmp	r0, #0
 	ldrne	r0, [r9, #4]
 	cmpne	r0, r2
-	bne	.LBB0_11
-.LBB0_10:
+	bne	.LBB0_8
+.LBB0_7:
 	mov	r0, #1
 	ldr	r1, [r9, #8]
 	str	r0, [r9]
@@ -79,50 +76,50 @@ hud_filter1:                            @ @hud_filter1
 	add	sp, sp, #40
 	pop	{r4, r5, r6, r7, r8, r9, r11, lr}
 	bx	lr
-.LBB0_11:
+.LBB0_8:
 	ldr	r0, [r9, #8]
 	add	r1, r0, #1
 	cmp	r0, #5
 	movwhi	r1, #0
 	str	r1, [r9, #8]
-	b	.LBB0_10
-.LBB0_12:
+	b	.LBB0_7
+.LBB0_9:
 	ldrb	r0, [sp, #9]
 	cmp	r0, #50
 	ldrbeq	r0, [sp, #36]
 	cmpeq	r0, #10
 	bne	.LBB0_2
-@ %bb.13:
+@ %bb.10:
 	ldrb	r0, [sp, #11]
 	cmp	r0, #72
-	bne	.LBB0_15
-@ %bb.14:
+	bne	.LBB0_12
+@ %bb.11:
 	mov	r8, #17
-	b	.LBB0_18
-.LBB0_15:
+	b	.LBB0_15
+.LBB0_12:
 	ldrb	r0, [sp, #11]
 	mov	r8, #5
 	cmp	r0, #65
-	bne	.LBB0_18
-@ %bb.16:
+	bne	.LBB0_15
+@ %bb.13:
 	add	r0, r7, #22
 	add	r1, sp, #4
 	mov	r2, #4
 	bl	slurp
 	cmp	r0, #1
-	blt	.LBB0_18
-@ %bb.17:
+	blt	.LBB0_15
+@ %bb.14:
 	ldrb	r0, [sp, #4]
 	cmp	r0, #72
 	moveq	r8, #17
-.LBB0_18:
+.LBB0_15:
 	add	r6, r6, r8
 	mov	r2, #1
 	mov	r7, #0
 	mvn	r12, #47
 	mov	r0, #0
 	mov	r1, #0
-.LBB0_19:                               @ =>This Inner Loop Header: Depth=1
+.LBB0_16:                               @ =>This Inner Loop Header: Depth=1
 	mov	r3, r6
 	add	r0, r0, r0, lsl #2
 	ldrb	r5, [r3, r7]!
@@ -137,56 +134,56 @@ hud_filter1:                            @ @hud_filter1
 	cmp	r5, #1
 	movwhi	r2, #0
 	cmp	r7, #5
-	bne	.LBB0_19
-@ %bb.20:
+	bne	.LBB0_16
+@ %bb.17:
 	cmp	r2, #0
 	moveq	r0, r2
 	ldrb	r2, [sp, #10]
-	movweq	r1, #15
+	movweq	r1, #7
 	subs	r2, r2, #88
 	movne	r2, r1
 	tst	r2, #1
 	cmpne	r0, #0
-	bne	.LBB0_25
-.LBB0_21:
+	bne	.LBB0_22
+.LBB0_18:
 	mov	r1, r2
-.LBB0_22:
+.LBB0_19:
 	tst	r1, #1
 	bne	.LBB0_2
-@ %bb.23:
+@ %bb.20:
 	ldr	r0, [r4]
 	cmp	r0, #0
 	ldrheq	r0, [r4, #4]
 	cmpeq	r0, #0
-	beq	.LBB0_30
-@ %bb.24:
+	beq	.LBB0_27
+@ %bb.21:
 	mov	r2, #0
 	mov	r0, #1
 	strb	r0, [r4, #6]
 	strh	r2, [r4, #4]
 	str	r2, [r4]
 	b	.LBB0_4
-.LBB0_25:
+.LBB0_22:
 	ldrh	r3, [r4, #4]
 	cmp	r3, #0
-	beq	.LBB0_22
-@ %bb.26:
+	beq	.LBB0_19
+@ %bb.23:
 	ldrb	r7, [r4, #6]
 	sub	r1, r7, #1
 	uxtb	r1, r1
 	cmp	r1, #4
-	bhs	.LBB0_28
-@ %bb.27:
+	bhs	.LBB0_25
+@ %bb.24:
 	ldr	r7, .LCPI0_0
 .LPC0_0:
 	add	r7, pc, r7
 	ldr	r1, [r7, r1, lsl #2]
-	b	.LBB0_29
-.LBB0_28:
+	b	.LBB0_26
+.LBB0_25:
 	mov	r1, #0
 	cmp	r7, #5
 	movweq	r1, #305
-.LBB0_29:
+.LBB0_26:
 	ldr	r7, [r9, #12]
 	umull	r1, r3, r1, r3
 	cmp	r7, #0
@@ -196,13 +193,13 @@ hud_filter1:                            @ @hud_filter1
 	subs	r0, r0, r1
 	sbcs	r0, r7, r3
 	biclo	r2, r2, #1
-	b	.LBB0_21
-.LBB0_30:
+	b	.LBB0_18
+.LBB0_27:
 	mov	r2, #0
 	mov	r0, #1
 	b	.LBB0_4
 	.p2align	2
-@ %bb.31:
+@ %bb.28:
 .LCPI0_0:
 	.long	.Lswitch.table.hud_filter1-(.LPC0_0+8)
 .Lfunc_end0:

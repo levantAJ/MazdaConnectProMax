@@ -20,3 +20,4 @@ Gói USB thêm menu "Cài đặt mở rộng" cho Mazda CX-5 (CMU150, firmware 7
    - `diff` của BusyBox xuất dạng `+`/`-`, không phải `<`/`>`. Bài kiểm tra xung đột phải chứng minh được là nó phát hiện ra thay đổi.
 3. File trong zip phải trùng với file đã kiểm tra; cập nhật `ma-nguon/`, `hinh/`, `HUONG-DAN.txt`, `README.md`.
 4. Báo rõ phần nào mới thử trên môi trường giả lập, chưa thử trên xe thật.
+5. Gói gỡ `6-Go-tat-ca/` lấy bộ gỡ từ zip của các gói. Đổi `run.sh` của bản menu hoặc thêm file ngoài `/data_persist/hud-menu` thì chạy lại `6-Go-tat-ca/ma-nguon/dong-goi.py` và ba bài `test/g_doi.sh`, `g_loi.sh`, `g_matdien.sh`.

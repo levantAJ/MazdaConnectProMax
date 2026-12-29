@@ -66,9 +66,16 @@ restart() {
     reboot
 }
 
+# how the HUD came up at this start: no street names, no places
+hud_state() {
+    cat "$root/tmp/hud-menu/hud-status"
+    awk '/IAP2_RX|CDRP_RX/ { for (i = 1; i <= NF; i++) if ($i ~ /^type=/) n[$i]++; next }
+        /CARPLAY_|hud_send|hud sender/ && ++k <= 40 { print }
+        END { for (t in n) print t, n[t] }' "$root/tmp/carplay_bridge.log"
+}
 # for questions about the trip log: plugging the stick in and pressing Huy is enough
 mount -o remount,rw "$here" 2>/dev/null || :
-{ [ ! -d "$base" ] || { echo '--- so lieu'; tail -n 5 "$base/trips"; cat "$base/trip.cur" "$root/tmp/hud-menu/trip" "$root/tmp/hud-menu/speed" "$root/tmp/hud-menu/fuel"; } >> "$here/hud-menu-log.txt"; sync; } 2>/dev/null || :
+{ [ ! -d "$base" ] || { echo '--- so lieu'; hud_state; tail -n 5 "$base/trips"; cat "$base/trip.cur" "$root/tmp/hud-menu/start" "$root/tmp/hud-menu/trip" "$root/tmp/hud-menu/speed" "$root/tmp/hud-menu/fuel"; } >> "$here/hud-menu-log.txt"; sync; } 2>/dev/null || :
 action=
 case "${1:-}" in
     --install) action=install ;;
@@ -130,7 +137,10 @@ for f in $files; do
     cp "$here/hud-menu/$f" "$base/$f.new" && chmod 644 "$base/$f.new" && cmp -s "$here/hud-menu/$f" "$base/$f.new" &&
         mv -f "$base/$f.new" "$base/$f" || fail "Khong chep duoc $f."
 done
-rm -f "$base/price"      # the petrol price of an earlier version
+rm -f "$base/price" "$base/cover.js"     # from earlier versions
+# what the HUD pack leaves behind when the power goes in the middle of an install
+rm -f "$root"/data_persist/cp-hud-mod/.mazda-map-hud.?????? "$root"/data_persist/oem-aa-mod/.mazda-map-hud.?????? \
+    "$root"/data_persist/vietmap-ble-radio/.mazda-map-hud.??????
 [ -f "$base/hud.cfg" ] || { printf 'v2 A 11100 00000 11100 05000\n' > "$base/hud.cfg" && chmod 644 "$base/hud.cfg"; } ||
     fail 'Khong luu duoc cai dat mac dinh.'
 

@@ -23,6 +23,8 @@ echo 0 > /car/v; echo 160 > /car/s; echo 0 > /car/d; echo 65535 > /car/n
 st /jci/smdb/smdb-read 'case "$2 $4" in "vdm_vdt_current_data VehicleSpeed") cat /car/v;; "vdm_vdt_current_data Battery_StateOfCharge") cat /car/s;; "vdm_vdt_current_data EngClnt_Te_Actl") echo 128;; "vdm_vdt_current_data Out-CarTemperature") echo 71;; "vdm PID_Drv1Dstnc_curr") cat /car/d;; "vdm Drv1AvlFuelE") cat /car/n;; *) exit 1;; esac'
 snap() { (cd / && find jci etc/aap* etc/devmgr* -type f | sort | xargs md5sum); }
 snap > /car/stock
+# the HUD answers "no" at first, as after a restart of the CMU alone
+st /usr/bin/dbus-send 'case "$*" in *GetHUDStatus*) echo x >> /tmp/asked; [ $(wc -l < /tmp/asked) -ge 3 ] && b=1 || b=0; echo "method return sender=x"; echo "   byte $b" ;; esac'
 U=/tmp/mnt/sda1
 plug() { rm -rf $U/* ; cp -r /src/$1/. $U/; echo $2 > /car/choice; }
 # as the car does it: the .up file's name is expanded by a shell
@@ -48,11 +50,12 @@ is "settings" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05
 echo "== first boot"
 boot; sleep 1; is "settings in memory at once" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 05000"
 [ ! -e /tmp/vietmap-ble-radio ] && ok "Bluetooth path left alone" || bad "radio touched"
-sleep 14; has "service answers" "$(get get.js?)" '"ok":true,"off":0,"full":0,"mode":"A","auto":"C"'
+sleep 14; has "service answers" "$(get get.js?)" '"ok":true,"off":0,"mode":"A","auto":"C"'
 has "no trips yet" "$(get trips.js?)" '"trips":[]'; has "health" "$(get health.js?)" '"health":[80,88,31]'
 has "set" "$(get 'set.js?k=hdist&v=2000&')" '"dist":2000'; is "saved" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 02000"
 is "in memory" "$(cat /tmp/hud-menu/hud.cfg)" "$(cat /data_persist/hud-menu/hud.cfg)"
-has "always everything" "$(get 'set.js?k=full&v=1&')" '"full":1'; is "the HUD reads it" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 00000"; boot; sleep 14; is "kept over a restart" "$(cat /tmp/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 00000"; has "back" "$(get 'set.js?k=full&v=0&')" '"full":0'; is "own choice again" "$(cat /tmp/hud-menu/hud.cfg)" "$(cat /data_persist/hud-menu/hud.cfg)"
+has "always everything" "$(get 'set.js?k=mode&v=3&')" '"mode":"F"'; is "the HUD reads it" "$(cat /tmp/hud-menu/hud.cfg)" "v2 C 11100 00000 11100 00000"; boot; sleep 14; is "kept over a restart" "$(cat /tmp/hud-menu/hud.cfg)" "v2 C 11100 00000 11100 00000"; has "back" "$(get 'set.js?k=mode&v=0&')" '"mode":"A"'; is "own choice again" "$(cat /tmp/hud-menu/hud.cfg)" "$(cat /data_persist/hud-menu/hud.cfg)"; is "old switch gone" "$(get 'set.js?k=full&v=1&')" ""
+has "arrow off" "$(get 'set.js?k=carrow&v=0&')" '"c":{"road":1,"short":1,"arrow":0,"num":1'; is "the HUD reads that" "$(cut -c6-10 /tmp/hud-menu/hud.cfg)" 11110; get 'set.js?k=carrow&v=1&' >/dev/null; is "no cover switch" "$(get 'set.js?k=cover&v=0&')" ""; echo 'window.HUDMENU_COVER=0;' > /data_persist/hud-menu/cover.js; has "start log" "$(get 'log.js?d=n1d20h45c98&')" '"ok":true'; is "in memory" "$(cat /tmp/hud-menu/start)" "n1d20h45c98"
 has "touch off" "$(get 'set.js?k=touch&v=0&')" '"ok"'; is "price refused" "$(get 'set.js?k=price&v=20500&')" ""; echo 20500 > /data_persist/hud-menu/price
 has "notice back" "$(get 'set.js?k=warn&v=0&')" '"ok":true'; is "app file as stock" "$(md5sum < /jci/gui/apps/system/js/systemApp.js)" "$(md5sum < /src/systemApp.js)"
 has "notice hidden again" "$(get 'set.js?k=warn&v=1&')" '"warn":1'; is "same as before" "$(md5sum < /jci/gui/apps/system/js/systemApp.js)" "$(md5sum < /car/app.before)"
@@ -65,9 +68,9 @@ has "in the menu" "$(get trips.js?)" "\"live\":true"
 sleep 105; has "weak battery notice" "$(cat /car/dialog)" 'Muc sac ac quy con 40%.\nNen'; is "once" "$(grep -c 'Ac quy yeu' /car/dialog)" 1; has "in the menu" "$(get get.js?)" '"low":true'
 ps | grep -c "jci-dialog" | grep -q "^[01]$" && ok "notice closed by itself" || { sleep 8; ps | grep "[j]ci-dialog" && bad "notice still open"; }
 echo "== stick in, Huy"
-plug moi 2; : > /car/log; fire; has "figures on the stick" "$(cat $U/hud-menu-log.txt)" "so lieu"; has "raw" "$(tail -n 1 $U/hud-menu-log.txt)" "65 125"; is "no restart" "$(grep -c reboot /car/log)" 0
+printf "[lib] CARPLAY_HUD_BUS_READY\n[lib] CARPLAY_IAP2_RX type=0x8059 bytes=1\n[lib] CARPLAY_IAP2_RX type=0x8059 bytes=1\n" > /tmp/carplay_bridge.log; plug moi 2; : > /car/log; fire; has "figures on the stick" "$(cat $U/hud-menu-log.txt)" "so lieu"; is "HUD state" "$(awk '{ print $2 }' /tmp/hud-menu/hud-status | tr "\n" " ")" "0 0 1 "; has "HUD state on the stick" "$(cat $U/hud-menu-log.txt)" "CARPLAY_HUD_BUS_READY"; has "guidance counted" "$(cat $U/hud-menu-log.txt)" "type=0x8059 2"; has "start-up screens" "$(cat $U/hud-menu-log.txt)" "n1d20h45c98"; has "raw" "$(tail -n 1 $U/hud-menu-log.txt)" "65 125"; is "no restart" "$(grep -c reboot /car/log)" 0
 echo "== install again, boot, last trip still there"
-plug moi 0; fire; is "settings kept" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 02000"; [ ! -e /data_persist/hud-menu/price ] && ok "old price file gone" || bad "price left"
+plug moi 0; fire; is "settings kept" "$(cat /data_persist/hud-menu/hud.cfg)" "v2 A 11100 00000 11100 02000"; [ ! -e /data_persist/hud-menu/price ] && [ ! -e /data_persist/hud-menu/cover.js ] && ok "old files gone" || bad "price or cover left"
 boot; sleep 15; has "trip" "$(get trips.js?)" '"live":false,"speed":true'; has "trip kept" "$(get trips.js?)" ",$4,"
 echo "== an install that fails half way changes nothing"
 cp -r /data_persist /car/dp; rm $U/hud/cp-hud-mod/*.so; fire; [ -d /data_persist/hud-menu ] && ok "menu still there" || bad "menu lost"; is "loader still there" "$(grep -c 'hud-menu-loader begin' /data/integration/developer_mode_GuiConfig.js)" 1

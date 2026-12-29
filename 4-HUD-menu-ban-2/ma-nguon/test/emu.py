@@ -51,15 +51,15 @@ good=cfg((0,0,0,0,0,0)); assert len(good)==29
 for c in [None,b'',good[:-1],good+b'\n',good.replace(b'v2',b'v3'),good.replace(b'00000',b'00020',1),good.replace(b' 00000\n',b' 0000x\n').replace(b'A 00000 00000',b'A 00000 0000x'),b'\xff'*200,b'n=0 r=0 d=0 s=0\n']:
     m=CP(); m.cfg=c
     for f in frames:
-        a,nm,y=m.frame(*f); assert a==(f[0],f[1],f[2],f[3],3 if f[3] else 0,f[4]) and nm==N and y==f[4],(c,f,a); n+=1
+        a,nm,y=m.frame(*f); assert a==(f[0],f[1],f[2],0,0,f[4]) and nm==N and y==f[4],(c,f,a); n+=1
 F={1:.1,2:160.9344,3:100,4:.0914,5:.0305}
-for nav,road,sh,spl,q,d in itertools.product((0,1),(0,1),(0,1),(0,1),(0,1),(0,200,300,500,1000,2000,3000,5000,10000)):
+for nav,road,sh,na,nd,d in itertools.product((0,1),(0,1),(0,1),(0,1),(0,1),(0,200,300,500,1000,2000,3000,5000,10000)):
     for (md,au,use) in (('C',b'H\n','c'),('H',b'C\n','h'),('A',b'H\n','h'),('A',b'C\n','c'),('A',None,'c')):
-        o=(1-nav,1-road,0,1-spl,0,0); me=(nav,road,sh,spl,q,d); m=CP(); m.auto=au; m.cfg=cfg(me,o,md) if use=='c' else cfg(o,me,md)
+        o=(1-nav,1-road,0,1-na,1-nd,0); me=(nav,road,sh,na,nd,d); m=CP(); m.auto=au; m.cfg=cfg(me,o,md) if use=='c' else cfg(o,me,md)
         for f in frames[::1 if md!='A' else 3]:
             m2=m; m.u.mem_write(0xfb00,bytes(0x120)); m.u.mem_write(N,b'Phu\0'); (i,di,u,s,su,y),nm,y2=m.frame(*f)
-            v=nav and not(d and f[1]*F.get(f[2],0)>d); sp=spl and not(q and v and(f[0] or f[1]))
-            assert (i,di)==((f[0],f[1]) if v else (0,0)) and (nm in(N,'Phu') if v and road else nm==' ') and (s,su)==((f[3],3 if f[3] else 0) if sp else (0,0)) and y==y2==f[4],(me,md,f,nm,s); n+=1
+            v=nav and not(d and f[1]*F.get(f[2],0)>d)
+            assert (i,di)==((0 if na else f[0],0 if nd else f[1]) if v else (0,0)) and u==(0 if nd else f[2] if v or not(f[0] or f[1]) else 1) and (nm in(N,'Phu') if v and road else nm==' ') and (s,su)==(0,0) and y==y2==f[4],(me,md,f,nm,s); n+=1
 m=CP(); m.cfg=cfg((1,1,1,1,0,0),x='X')
 for f in frames: a,nm,y=m.frame(*f); assert a[0]==a[1]==a[3]==a[4]==0 and nm==' '
 m=CP(); m.cfg=cfg((1,1,1,1,0,0))
@@ -68,17 +68,18 @@ for k,v in T.items(): r=m.text(k); assert r==v,(k,r,v); n+=1
 m.cfg=cfg((1,1,0,1,0,0)); assert m.text('Đương A')=='Đương A'
 m=CP(); prev=None; import random; random.seed(1)
 for k in range(3000):
-    m.cfg=cfg((random.random()<.8,random.random()<.8,random.random()<.5,1,0,random.choice((0,500,1000))),m=random.choice('AH')); m.auto=random.choice((b'C\n',b'H\n')); m.u.mem_write(N,'Đương A\0'.encode())
+    m.cfg=cfg((random.random()<.8,random.random()<.8,random.random()<.5,random.random()<.2,random.random()<.2,random.choice((0,500,1000))),m=random.choice('AH')); m.auto=random.choice((b'C\n',b'H\n')); m.u.mem_write(N,'Đương A\0'.encode())
     a,nm,y=m.frame(4,random.choice((3000,8000,20000,40000)),1,0,3); assert 1<=y<=7 and a[5]==y
     if nm==N: nm='Đương A'
-    seen=nm
+    seen=(nm,a[0],a[1]>0) if nm!=" " or a[0] or a[1] else " "
     if prev and prev[0]!=seen: assert prev[1]!=y,(k,prev,seen,y)
     prev=(seen,y); n+=1
-m=CP(); m.cfg=cfg((1,1,1,1,1,500)); got=[]
-for x in (6000,5010,5000,5100,4900,5600,5630,5100,5000): a=m.frame(4,x,1,60,3)[0]; got.append((a[0]>0,a[3]))
-assert got==[(False,60),(False,60)]+[(True,0)]*4+[(False,60)]*2+[(True,0)],got; n+=9
+m=CP(); m.cfg=cfg((1,1,1,0,0,500)); got=[]
+for x in (6000,5010,5000,5100,4900,5600,5630,5100,5000): a=m.frame(4,x,1,60,3)[0]; got.append(a[0]>0)
+assert got==[False]*2+[True]*4+[False]*2+[True],got; n+=9
+m=CP(); m.cfg=cfg((1,1,1,1,1,500)); got=[m.frame(4,x,1,0,3) for x in(6000,5000,5600,5700)]; assert [g[1]==N for g in got]==[False,True,True,False] and all(g[0][:3]==(0,0,0) for g in got),got   # the limit still counts with both hidden
 cnt=[0]; m.u.hook_add(UC_HOOK_CODE,lambda *_:cnt.__setitem__(0,cnt[0]+1)); m.cfg=cfg((1,1,1,1,0,0)); m.auto=b'H\n'; m.text('Rē phåi vào Đương Nguyên Thi Minh Khai'); print('instructions for one frame:',cnt[0])
 diff=[i for i in range(len(OLD)) if OLD[i]!=NEW[i]]
 ph,=struct.unpack_from('<I',OLD,28); pn,=struct.unpack_from('<H',OLD,44)
-assert all(0x18f0<=i<0x18f4 or 0x19ac<=i<0x19b0 or ph<=i<ph+32*pn for i in diff)
+assert all(0x18f0<=i<0x18f4 or 0x19ac<=i<0x19b0 or 0x3ff4<=i<0x3ff8 or ph<=i<ph+32*pn for i in diff)
 print('filter ok,',n,'frames; bytes changed in original part:',len(diff))

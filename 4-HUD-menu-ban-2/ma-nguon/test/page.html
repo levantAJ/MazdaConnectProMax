@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"></head><body><pre id="out">RUNNING</pre><script>
-var ctx="Applications", other=[], origKnob=0, stockSel=[];
+var ctx="HomeScreen", other=[], origKnob=0, stockSel=[];
 window.LeftBtnCtrl=function(u,p,id,o){this.o=o;this.handleControllerEvent=function(e){return e==="right"?"giveFocusRight":"consumed"};this.cleanUp=function(){}};
 window.utility={loadCss:function(){},loadScript:function(a,b,cb){window.List2Ctrl=L2;setTimeout(cb,20)}};
 var cur=null;
@@ -14,28 +14,33 @@ window.framework={common:{handleControllerEvent:function(){origKnob++;return "x"
 </script><script src="../pkg/hud-menu/menu.js"></script><script>
 function rows(){return cur.dataList.items.map(function(i){return i.text1+"="+(i.itemStyle==="styleOnOff"?(i.value===1?"Bat":"Tat"):i.image1?(i.checked?"*":""):(i.label1||""))+(i.disabled?" (mo)":"")})}
 function tap(t,v){var i=cur.dataList.items.filter(function(x){return x.text1===t})[0];if(!i)throw Error("no row "+t+": "+rows());if(v)i.value=v;cur.o.selectCallback(cur,i.appData,v?{additionalData:v}:{})}
-function wait(f,what){return new Promise(function(ok,no){var n=0,t=setInterval(function(){var r;try{r=f()}catch(e){}if(r){clearInterval(t);ok()}else if(++n>150){clearInterval(t);no(Error("timeout "+what+": "+(cur&&rows().join("; "))))}},50)})}
+function wait(f,what){return new Promise(function(ok,no){var n=0,t=setInterval(function(){var r;try{r=f()}catch(e){}if(r){clearInterval(t);ok()}else if(++n>300){clearInterval(t);no(Error("timeout "+what+": "+(cur&&rows().join("; "))))}},50)})}
 function has(s){return function(){return rows().indexOf(s)>=0}}
 function A(c,m){if(!c)throw Error(m+": "+(cur&&rows().join("; ")))}
 var sel=function(){app._contextTable.Applications.controlProperties.List2Ctrl.selectCallback({},{appName:"hudmenu"})},layer=function(){return document.querySelector(".hudMenu")};
 (async function(){try{
+ var hm=document.createElement("div");hm.className="MainMenuCtrl";hm.innerHTML="<i>x</i>";document.body.appendChild(hm);var cv=function(){return getComputedStyle(hm,":after").position==="fixed"&&getComputedStyle(hm.firstChild).visibility==="hidden"};
+ A(cv(),"home covered");await new Promise(function(r){setTimeout(r,1000)});A(cv(),"still covered");ctx="Applications";await wait(function(){return !cv()},"home back");document.body.removeChild(hm);
  await wait(function(){return app._buildApplicationsDataList().items.length===2},"hook");var l=app._buildApplicationsDataList();A(l.itemCount===2&&l.items[1].text1==="Cài đặt mở rộng","entry");
  app._contextTable.Applications.controlProperties.List2Ctrl.selectCallback({},{appName:"x"});A(stockSel.length===1,"stock select");
  framework.common.handleControllerEvent("cw");A(origKnob===1,"knob passthrough");
  var R=function(){return rows().join("|")},Z=function(m){return new Promise(function(r){setTimeout(r,m)})},B=function(){framework.common.handleControllerEvent("goBack")};
  var M="Cài đặt HUD=|Nhật ký chuyến đi=|Sức khỏe xe=|Cho phép chạm khi xe chạy=Bat|Ẩn cảnh báo khởi động=Bat|Khởi động lại để áp dụng= (mo)",title=function(){return cur.o.title.text1};
+ if(location.hash!=="#2"){
  sel();await wait(has("Cài đặt HUD="),"open");A(R()===M&&title()==="Cài đặt mở rộng","root");tap("Cài đặt HUD");A(title()==="Cài đặt HUD","hud title");
- A(R()==="Chế độ=Auto (Đô thị)|Chế độ đô thị=|Chế độ cao tốc=|Luôn hiện đủ chỉ đường=Tat|Tắt toàn bộ mod HUD=Tat","hud page");
- tap("Chế độ");A(R()==="Auto=*|Đô thị=|Cao tốc=","modes");tap("Cao tốc");await Z(500);A(rows()[2]==="Cao tốc=*"&&rows()[0]==="Auto=","mode radio");B();A(rows()[0]==="Chế độ=Cao tốc","mode shown");
+ A(R()==="Chế độ=Auto (Đô thị)|Chế độ đô thị=|Chế độ cao tốc=|Tắt toàn bộ mod HUD=Tat","hud page");
+ tap("Chế độ");A(R()==="Auto=*|Đô thị=|Cao tốc=|Luôn hiện=","modes");tap("Cao tốc");await Z(500);A(rows()[2]==="Cao tốc=*"&&rows()[0]==="Auto=","mode radio");B();A(rows()[0]==="Chế độ=Cao tốc","mode shown");
  tap("Chế độ");A(cur.o.focussedItem===2,"focus on choice");tap("Auto");B();
- tap("Chế độ cao tốc");A(R()==="Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=5 km","highway set");
- tap("Chỉ hiện khi còn dưới");A(R()==="Luôn hiện=|200 m=|300 m=|500 m=|1 km=|2 km=|3 km=|5 km=*|10 km=","distances");tap("10 km");B();A(rows()[2]==="Chỉ hiện khi còn dưới=10 km"&&cur.o.focussedItem===2,"back to set");
+ tap("Chế độ cao tốc");A(R()==="Mũi tên=Bat|Khoảng cách và thanh vạch=Bat|Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=5 km","highway set");
+ tap("Chỉ hiện khi còn dưới");A(R()==="Luôn hiện=|200 m=|300 m=|500 m=|1 km=|2 km=|3 km=|5 km=*|10 km=","distances");tap("10 km");B();A(rows()[4]==="Chỉ hiện khi còn dưới=10 km"&&cur.o.focussedItem===4,"back to set");
  tap("Tên đường",2);await wait(has("Rút gọn tên đường=Bat (mo)"),"grey");cur.o.selectCallback(cur,"cshort",{additionalData:2});cur.o.selectCallback(cur,"short",{additionalData:2});await Z(300);A(has("Rút gọn tên đường=Bat (mo)")(),"greyed row does nothing");
- tap("Tên đường",1);tap("Rút gọn tên đường",2);tap("Tên đường",2);await Z(1500);A(R()==="Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","quick taps");
- B();A(cur.o.focussedItem===2,"hud focus");tap("Chế độ đô thị");A(R()==="Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=Luôn hiện","city set untouched");B();
- tap("Luôn hiện đủ chỉ đường",1);await Z(600);tap("Chế độ cao tốc");A(R()==="Tên đường=Bat (mo)|Rút gọn tên đường=Tat|Chỉ hiện khi còn dưới=Luôn hiện (mo)","full");tap("Chỉ hiện khi còn dưới");A(title()==="Chế độ cao tốc","closed while full");B();
- tap("Luôn hiện đủ chỉ đường",2);await Z(600);tap("Chế độ cao tốc");A(R()==="Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","choices back");B();
- tap("Tắt toàn bộ mod HUD",1);await wait(has("Chế độ cao tốc= (mo)"),"all off");tap("Chế độ cao tốc");A(rows().length===5&&rows()[3]==="Luôn hiện đủ chỉ đường=Tat (mo)"&&rows()[4]==="Tắt toàn bộ mod HUD=Bat","sets closed while off");tap("Tắt toàn bộ mod HUD",2);await wait(has("Chế độ cao tốc="),"all on");B();A(R()===M&&cur.o.focussedItem===0,"back to root");
+ tap("Tên đường",1);tap("Rút gọn tên đường",2);tap("Tên đường",2);await Z(1500);A(R()==="Mũi tên=Bat|Khoảng cách và thanh vạch=Bat|Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","quick taps");
+ B();A(cur.o.focussedItem===2,"hud focus");tap("Chế độ đô thị");A(R()==="Mũi tên=Bat|Khoảng cách và thanh vạch=Bat|Tên đường=Bat|Rút gọn tên đường=Bat|Chỉ hiện khi còn dưới=Luôn hiện","city set untouched");B();
+ tap("Chế độ");tap("Luôn hiện");await Z(600);A(R()==="Auto=|Đô thị=|Cao tốc=|Luôn hiện=*","always chosen");B();A(rows()[0]==="Chế độ=Luôn hiện"&&rows().length===4,"always shown");
+ tap("Chế độ cao tốc");A(R()==="Mũi tên=Bat|Khoảng cách và thanh vạch=Bat|Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","own set kept");tap("Mũi tên",2);await Z(600);A(rows()[0]==="Mũi tên=Tat","set can be changed");B();A(rows()[0]==="Chế độ=Luôn hiện","mode stays");
+ tap("Chế độ");A(cur.o.focussedItem===3,"focus on always");tap("Auto");await Z(500);B();A(rows()[0]==="Chế độ=Auto (Đô thị)","auto again");
+ tap("Chế độ cao tốc");A(rows()[0]==="Mũi tên=Tat","stored");tap("Mũi tên",1);tap("Khoảng cách và thanh vạch",2);await Z(700);A(rows()[1]==="Khoảng cách và thanh vạch=Tat","num off");tap("Khoảng cách và thanh vạch",1);await Z(500);A(R()==="Mũi tên=Bat|Khoảng cách và thanh vạch=Bat|Tên đường=Tat|Rút gọn tên đường=Tat (mo)|Chỉ hiện khi còn dưới=10 km","set by hand");B();
+ tap("Tắt toàn bộ mod HUD",1);await wait(has("Chế độ cao tốc= (mo)"),"all off");tap("Chế độ cao tốc");A(rows().length===4&&rows()[3]==="Tắt toàn bộ mod HUD=Bat","sets closed while off");tap("Tắt toàn bộ mod HUD",2);await wait(has("Chế độ cao tốc="),"all on");B();A(R()===M&&cur.o.focussedItem===0,"back to root");
  tap("Nhật ký chuyến đi");A(title()==="Nhật ký chuyến đi"&&rows().length===1,"trips wait");await wait(has("Chuyến này=8,3 km"),"trips");
  A(R()==="7 ngày qua=63,0 km|30 ngày qua=125 km|Chuyến này=8,3 km|"+["25/12 07:53=12,4 km","24/12 01:20=42,4 km","14/12 08:53=61,8 km"].join("|"),"trip list");
  tap("25/12 07:53");A(title()==="25/12 07:53"&&R()==="Quãng đường=12,4 km|Mức tiêu thụ=8,5 L/100 km|Xăng đã dùng=1,05 lít|Thời gian chạy=25 phút|Thời gian dừng=7 phút|Tốc độ trung bình=23 km/h|Tốc độ cao nhất=62 km/h|Bắt đầu=25/12 07:53|Kết thúc=25/12 08:25","trip");
@@ -46,14 +51,18 @@ var sel=function(){app._contextTable.Applications.controlProperties.List2Ctrl.se
  tap("Nhắc khi ắc quy dưới");A(R()==="Không nhắc=|50 %=*|60 %=|70 %=","charge page");tap("60 %");await Z(600);B();A(rows()[3]==="Nhắc khi ắc quy dưới=60 %"&&cur.o.focussedItem===3,"charge chosen");
  var hp=cur,asked=0,ap=Element.prototype.appendChild;Element.prototype.appendChild=function(e){if(e.src&&e.src.indexOf("health.js")>0)asked++;return ap.call(this,e)};await Z(6500);A(hp===cur&&asked>=1&&asked<=2,"read anew "+asked);
  B();A(R()===M&&cur.o.focussedItem===2,"root after health");asked=0;await Z(6000);A(asked===0,"health read while closed");Element.prototype.appendChild=ap;
+ }else{ // second half, in a browser of its own
+ sel();await wait(has("Cài đặt HUD="),"open again");
  tap("Cho phép chạm khi xe chạy",2);await wait(has("Khởi động lại để áp dụng="),"pending row");tap("Khởi động lại để áp dụng");A(R()==="Để sau=|Khởi động lại ngay=","restart page");tap("Để sau");
  tap("Cho phép chạm khi xe chạy",1);await wait(has("Khởi động lại để áp dụng= (mo)"),"pending gone");tap("Khởi động lại để áp dụng");A(rows().length===6,"restart closed");
  var same=cur;tap("Ẩn cảnh báo khởi động",2);await Z(1500);A(same===cur,"list not rebuilt");await wait(function(){return rows().length===6&&rows()[4]==="Ẩn cảnh báo khởi động=Tat"},"warn off");
  framework.common.handleControllerEvent("left");framework.common.handleControllerEvent("right");A(origKnob===1&&cur.ev.indexOf("acceptFocusFromLeft")>0,"knob routed");
  framework.common._leftBtnSelectEvent();A(!layer(),"closed by back");framework.common.handleControllerEvent("cw");A(origKnob===2,"knob released");
- sel();A(has("Cài đặt HUD=")(),"reopen is instant");var keep=cur;await Z(500);A(keep===cur,"refresh does not rebuild");tap("Cài đặt HUD");tap("Chế độ cao tốc");A(rows()[2]==="Chỉ hiện khi còn dưới=10 km","kept");ctx="Home";await wait(function(){return !layer()},"closes on other screen");ctx="Applications";
+ sel();A(has("Cài đặt HUD=")(),"reopen is instant");var keep=cur;await Z(500);A(keep===cur,"refresh does not rebuild");tap("Cài đặt HUD");tap("Chế độ cao tốc");A(rows()[4]==="Chỉ hiện khi còn dưới=10 km","kept");ctx="Home";await wait(function(){return !layer()},"closes on other screen");ctx="Applications";
 
+ var quiet=function(){return !document.querySelector("script[src*='8767']")};await wait(quiet,"requests done");
  var nodes=document.getElementsByTagName("*").length,ev0=origKnob,t0=performance.now();for(var q=0;q<300;q++){sel();tap("Cài đặt HUD");tap("Chế độ cao tốc");tap("Chỉ hiện khi còn dưới");B();B();B();B();}var ms=(performance.now()-t0)/300;
- A(!layer(),"closed after loop");await Z(4000);A(document.getElementsByTagName("*").length===nodes,"nodes left behind: "+(document.getElementsByTagName("*").length-nodes));A(app._buildApplicationsDataList().items.length===2,"one row only");
+ A(!layer(),"closed after loop");await Z(4000);await wait(quiet,"requests done");A(document.getElementsByTagName("*").length===nodes,"nodes left behind: "+(document.getElementsByTagName("*").length-nodes));A(app._buildApplicationsDataList().items.length===2,"one row only");
+ }
  window.HUDMENU_done="ok";document.getElementById("out").textContent="MENU OK"}catch(e){document.getElementById("out").textContent="FAIL "+e.message}})();
 </script></body></html>

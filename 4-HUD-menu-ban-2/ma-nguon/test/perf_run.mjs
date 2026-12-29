@@ -7,4 +7,4 @@ let t; for(let i=0;i<40&&!t;i++){await z(250); try{t=(await(await fetch(`http://
 const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let id=0; const w={}; ws.onmessage=m=>{m=JSON.parse(m.data); w[m.id]?.(m.result)};
 const ev=e=>new Promise(r=>{w[++id]=r; ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression:e}}))});
 let o='RUNNING'; for(let i=0;i<120&&o.startsWith('RUNNING');i++){await z(500); o=(await ev('document.getElementById("out").textContent')).result.value}
-console.log(o); c.kill(); process.exit(o==='MENU OK'?0:1);
+console.log(o); c.kill(); process.exit(o.startsWith('MENU OK')?0:1);

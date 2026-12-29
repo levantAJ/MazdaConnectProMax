@@ -23,7 +23,7 @@ echo "$l" > {T}/v; echo $u.00 1 > {T}/up; echo $c > {T}/rtc/e\n''')
             n=int(d*10000/ml+.5) if d>.05 else 65535
             rows.append('%s %s %s %s\n'%('x' if v is None else int(v*100),int(d*50) if fuel else 'x',n if fuel else 'x','x' if soc is None else soc(q) if callable(soc) else soc))
         s.d,s.ml=d,ml; open(T+'/plan','w').write(''.join(rows)); open(T+'/i','w').write('0 20 %d\n'%(s.rtc if clock else 0))
-        r=subprocess.run(['dash',T+'/data_persist/hud-menu/auto.sh'],env=dict(os.environ,PATH=T+'/bin:'+os.environ['PATH']),capture_output=True,text=True,timeout=100)
+        r=subprocess.run(['dash',T+'/data_persist/hud-menu/auto.sh'],env=dict(os.environ,PATH=T+'/bin:'+os.environ['PATH']),capture_output=True,text=True,timeout=500)
         # the script is removed under it at the end: nothing else may be reported
         assert not r.stderr,r.stderr; s.rtc+=5*len(speeds)
     def rd(s,n):

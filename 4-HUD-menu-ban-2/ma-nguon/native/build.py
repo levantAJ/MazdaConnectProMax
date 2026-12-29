@@ -36,6 +36,10 @@ sym={nm(sy[6],s[0]):s[1] for s in syms if s[0]}
 for site,h in((0x18f0,'hook1'),(0x19ac,'hook2')):
     assert d[site:site+4]==bytes.fromhex('1cff2fe1')            # bx r12
     struct.pack_into('<I',d,site,0xea000000|((BASE+sym[h]-site-8)>>2&0xffffff))
+# The car is asked once whether it has a HUD. Asked too early (the CMU restarted while the
+# HUD stayed on) it says no, and the library then sent nothing until its next start.
+assert d[0x3ff4:0x3ff8]==bytes.fromhex('a222a0e1')              # lsr r2, r2, #5: "absent" = (status == 0)
+struct.pack_into('<I',d,0x3ff4,0xe3a02000)                      # mov r2, #0: never absent
 phoff,=struct.unpack_from('<I',d,28); pn,=struct.unpack_from('<H',d,44)
 P=[list(struct.unpack_from('<8I',d,phoff+32*i)) for i in range(pn)]
 assert P[-1][0]==0x6474e552                                     # GNU_RELRO, optional
