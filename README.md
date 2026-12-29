@@ -3,7 +3,7 @@
 Thêm mục **Cài đặt mở rộng** vào Applications trên màn hình Mazda Connect: chỉnh HUD khi dùng CarPlay, nhật ký chuyến đi, sức khỏe xe, chạm khi xe chạy, ẩn cảnh báo khởi động.
 
 - **Dành cho:** Mazda CX-5 Premium Exclusive (9/2023), Mazda Connect `74.00.324 4A N`, có HUD kính lái, dùng CarPlay. Xe hoặc phiên bản khác thì chưa kiểm tra.
-- **Tình trạng (29/12/2026):** bản trước đã cài và chạy trên xe. Bản này sửa các lỗi gặp trên xe, đạt mọi bài kiểm tra trên máy tính, **chưa chạy trên xe thật**.
+- **Tình trạng (29/12/2026):** bản trước đã cài và chạy trên xe. Bản này sửa các lỗi gặp trên xe, đạt mọi bài [kiểm tra](#kiểm-tra) trên máy tính và xe giả lập, **chưa chạy trên xe thật**.
 - Đây là bản tự làm, không phải của Mazda. Cài lúc đỗ xe và tự chịu rủi ro.
 
 ## Cài đặt
@@ -13,7 +13,7 @@ Thêm mục **Cài đặt mở rộng** vào Applications trên màn hình Mazda
 3. Đỗ xe, để máy nổ, cắm USB, chọn **Cai**. Không rút USB cho tới khi màn hình tự khởi động lại.
 4. Chờ khoảng 1 phút, vào **Applications > Cài đặt mở rộng**.
 
-Không cần gỡ các gói đang có trên xe. Cài đè bản mới thì cài đặt và nhật ký vẫn giữ. Hướng dẫn đầy đủ: [HUONG-DAN.txt](4-HUD-menu-ban-2/HUONG-DAN.txt).
+Không cần gỡ các gói đang có trên xe. Cài đè bản mới thì cài đặt và nhật ký vẫn giữ. Lỡ mất điện giữa lúc cài thì nổ máy lại và cài thêm lần nữa. Hướng dẫn đầy đủ: [HUONG-DAN.txt](4-HUD-menu-ban-2/HUONG-DAN.txt).
 
 ## Tính năng
 
@@ -116,9 +116,25 @@ HUD thiếu một số chữ có dấu nên dùng chữ gần giống, ví dụ 
 
 ## Khi có lỗi
 
+Menu báo "Chưa kết nối được": chạm vào dòng đó để thử lại.
+
 HUD không hiện chỉ đường dù CarPlay đã kết nối: **đừng tắt máy vội**, làm theo bước dưới để log ghi lại trạng thái HUD, sau đó mới tắt máy và nổ lại.
 
 Cắm USB cài đặt, chọn **Huy**, rồi lấy file `hud-menu-log.txt` trên USB. File có số liệu 5 chuyến gần nhất và trạng thái HUD, không có tên đường. Nếu lỗi lúc cài HUD, lấy thêm các file `mazda-map-hud-log.*`.
+
+## Kiểm tra
+
+Kết quả ngày 29/12/2026, trên máy tính và xe giả lập (BusyBox 1.19.2, cùng phiên bản với xe):
+
+| Bài thử | Kết quả |
+| --- | --- |
+| Cài mới, chạy, cài lại, gỡ | Gỡ xong, file hệ thống về đúng nguyên bản |
+| Cài đè từ 3 bản cũ | Giữ nguyên cài đặt và nhật ký |
+| Ngắt điện ở 45 điểm khi cài, 55 điểm khi gỡ | Xe giả lập vẫn khởi động; làm lại lần nữa là xong |
+| Xung đột với hệ thống xe và các gói khác | Không có |
+| Hiệu năng | Menu phản hồi chậm nhất 0,8 ms; đóng menu thì giao diện không chạy gì |
+
+Chưa thử được trên máy tính: HUD thật trông thế nào khi ẩn mũi tên hoặc khoảng cách, và màn hình Home còn chớp lúc nổ máy hay không.
 
 ## Các thư mục
 
@@ -146,7 +162,7 @@ Nằm trong [4-HUD-menu-ban-2/ma-nguon](4-HUD-menu-ban-2/ma-nguon/):
 | `pkg/hud-menu/auto.sh` | Chế độ Auto, ghi chuyến đi, nhắc ắc quy |
 | `native/` | Bộ lọc gắn vào thư viện CarPlay HUD |
 | `run.sh` | Bộ cài trên USB |
-| `test/` | Các bài kiểm tra; `test/xe-gia` là kịch bản chạy trên BusyBox 1.19.2 |
+| `test/` | Các bài kiểm tra: `all.sh` chạy phần chính, `fuzz.py`, `perf.py`, `render.py` chạy riêng; `test/xe-gia` là kịch bản xe giả lập, gồm cài đè (`x_nang.sh`) và ngắt điện lúc cài (`x_catcai.sh`) |
 
 ## Nguồn
 
