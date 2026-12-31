@@ -3,7 +3,7 @@
 Thêm mục **Cài đặt mở rộng** vào Applications trên màn hình Mazda Connect: chỉnh HUD khi dùng CarPlay, nhật ký chuyến đi, sức khỏe xe, chạm khi xe chạy, ẩn cảnh báo khởi động.
 
 - **Dành cho:** Mazda CX-5 Premium Exclusive (9/2023), Mazda Connect `74.00.324 4A N`, có HUD kính lái, dùng CarPlay. Xe hoặc phiên bản khác thì chưa kiểm tra.
-- **Tình trạng (29/12/2026):** bản trước đã cài và chạy trên xe. Bản này sửa các lỗi gặp trên xe, đạt mọi bài [kiểm tra](#kiểm-tra) trên máy tính và xe giả lập, **chưa chạy trên xe thật**.
+- **Tình trạng (31/12/2026):** bản trước đã cài và chạy trên xe, nhưng khi còn xa chỗ rẽ HUD không hiện mũi tên thẳng dù đã bật. **Bản thử** này đổi cách hiện: còn xa vẫn hiện đủ tên đường, khoảng cách và thanh vạch, chỉ mũi tên luôn là đi thẳng. Bản này cũng thêm "Bỏ chữ Đường", "Tên đường không dấu" và cắt tên đường quá dài. Đạt mọi bài [kiểm tra](#kiểm-tra) trên máy tính và xe giả lập, **chưa chạy trên xe thật**.
 - Đây là bản tự làm, không phải của Mazda. Cài lúc đỗ xe và tự chịu rủi ro.
 
 ## Cài đặt
@@ -34,7 +34,11 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
   - **Luôn hiện:** mũi tên, khoảng cách và tên đường luôn hiện, dù còn bao xa. Cài đặt của Đô thị và Cao tốc được giữ nguyên, dùng lại khi chọn chế độ khác. Rút gọn tên đường theo cài đặt của Đô thị.
   - **Auto:** chuyển sang Cao tốc khi chạy từ 80 km/h khoảng 20 giây, về Đô thị khi chạy dưới 50 km/h trong 3 phút.
 - Đô thị và Cao tốc có cài đặt riêng: ẩn hoặc hiện mũi tên, khoảng cách, tên đường; rút gọn tên đường; khoảng cách bắt đầu hiện chỉ đường. Mặc định: Đô thị luôn hiện, Cao tốc hiện khi còn dưới 5 km.
+- **Còn xa: hiện đủ, mũi tên thẳng:** khi khoảng cách còn lớn hơn mức "Chỉ hiện khi còn dưới", HUD vẫn hiện tên đường, khoảng cách và thanh vạch như bình thường, nhưng mũi tên luôn là đi thẳng; tới gần mới đổi sang mũi tên rẽ. Tên đường là đường sẽ rẽ vào, không phải đường đang chạy. Phần nào đang tắt thì vẫn tắt. Khi thử, để "Khoảng cách và thanh vạch" ở Bật. Mặc định tắt (còn xa thì không hiện gì). Đô thị và Cao tốc chỉnh riêng. Dòng này mờ đi khi khoảng cách là "Luôn hiện" hoặc khi tắt "Mũi tên".
 - Thanh vạch do HUD tự vẽ từ khoảng cách, không có lệnh riêng, nên ẩn hoặc hiện cùng khoảng cách.
+- **Bỏ chữ "Đường":** "Đường Cách Mạng Tháng Tám" thành "Cách Mạng Tháng Tám". Bỏ "Đường", "đường", "Đ.", "đ." ở đầu và ở giữa tên. Chữ viết tắt như "Đ.T. 743" (đường tỉnh) và tên chỉ có chữ "Đường" thì giữ nguyên. Dùng chung cho mọi chế độ, mặc định bật.
+- **Tên đường không dấu:** "Lý Thường Kiệt" thành "Ly Thuong Kiet". Dùng chung cho mọi chế độ, mặc định tắt.
+- **Tên dài hơn 21 ký tự:** HUD chỉ hiện được 21 ký tự, nên tên từ 22 ký tự trở lên còn 20 ký tự đầu, ký tự thứ 21 là "…". Đây là phần thử: có thể HUD không vẽ được "…" và để trống chỗ đó, khi ấy đổi sang ba dấu chấm thường. Tên được rút gọn và bỏ dấu trước rồi mới cắt.
 - **Tắt toàn bộ mod HUD:** tắt tạm mà không cần gỡ.
 - Không có biển giới hạn tốc độ.
 
@@ -54,6 +58,13 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
 <tr>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-13-luon-hien.png" alt="Chọn chế độ &quot;Luôn hiện&quot;"><br>Chọn chế độ &quot;Luôn hiện&quot;</td>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-15-an-mui-ten.png" alt="Tắt &quot;Mũi tên&quot; ở Chế độ cao tốc"><br>Tắt &quot;Mũi tên&quot; ở Chế độ cao tốc</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-16-mui-ten-thang.png" alt="Bật &quot;Còn xa: hiện đủ, mũi tên thẳng&quot;"><br>Bật &quot;Còn xa: hiện đủ, mũi tên thẳng&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-17-khong-dau.png" alt="Bật &quot;Tên đường không dấu&quot;"><br>Bật &quot;Tên đường không dấu&quot;</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/menu-18-bo-duong.png" alt="Bật &quot;Bỏ chữ Đường&quot;"><br>Bật &quot;Bỏ chữ Đường&quot;</td>
 </tr>
 </table>
 
@@ -88,6 +99,8 @@ Hình dưới đây là **mô phỏng**, không phải ảnh chụp trên xe. S�
 
 HUD thiếu một số chữ có dấu nên dùng chữ gần giống, ví dụ "Đường Nguyễn" thành "Đương Nguyên".
 
+Các hình còn chữ "Đường" hoặc "Đ." là khi tắt "Bỏ chữ Đường".
+
 <table>
 <tr>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-1.png" alt="Tắt &quot;Rút gọn tên đường&quot;"><br>Tắt &quot;Rút gọn tên đường&quot;</td>
@@ -104,6 +117,14 @@ HUD thiếu một số chữ có dấu nên dùng chữ gần giống, ví dụ 
 <tr>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-7.png" alt="Tắt &quot;Mũi tên&quot;"><br>Tắt &quot;Mũi tên&quot;</td>
 <td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-8.png" alt="Tắt &quot;Khoảng cách và thanh vạch&quot;"><br>Tắt &quot;Khoảng cách và thanh vạch&quot;</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-9.png" alt="Chế độ cao tốc: còn 8 km, bật &quot;Còn xa: hiện đủ, mũi tên thẳng&quot;"><br>Chế độ cao tốc: còn 8 km, bật &quot;Còn xa: hiện đủ, mũi tên thẳng&quot;</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-10.png" alt="Bật &quot;Tên đường không dấu&quot;"><br>Bật &quot;Tên đường không dấu&quot;</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-11.png" alt="Tên dài hơn 21 ký tự được cắt"><br>Tên dài hơn 21 ký tự được cắt</td>
+<td width="50%" align="center"><img src="4-HUD-menu-ban-2/hinh/hud-12.png" alt="Bật &quot;Bỏ chữ Đường&quot;"><br>Bật &quot;Bỏ chữ Đường&quot;</td>
 </tr>
 </table>
 
@@ -124,17 +145,17 @@ Cắm USB cài đặt, chọn **Huy**, rồi lấy file `hud-menu-log.txt` trên
 
 ## Kiểm tra
 
-Kết quả ngày 29/12/2026, trên máy tính và xe giả lập (BusyBox 1.19.2, cùng phiên bản với xe):
+Kết quả ngày 31/12/2026, trên máy tính và xe giả lập (BusyBox 1.19.2, cùng phiên bản với xe):
 
 | Bài thử | Kết quả |
 | --- | --- |
 | Cài mới, chạy, cài lại, gỡ | Gỡ xong, file hệ thống về đúng nguyên bản |
-| Cài đè từ 3 bản cũ | Giữ nguyên cài đặt và nhật ký |
+| Cài đè từ 9 bản cũ | Giữ nguyên cài đặt và nhật ký |
 | Ngắt điện ở 45 điểm khi cài, 55 điểm khi gỡ | Xe giả lập vẫn khởi động; làm lại lần nữa là xong |
 | Xung đột với hệ thống xe và các gói khác | Không có |
-| Hiệu năng | Menu phản hồi chậm nhất 0,8 ms; đóng menu thì giao diện không chạy gì |
+| Hiệu năng | Menu phản hồi chậm nhất 1,4 ms; đóng menu thì giao diện không chạy gì |
 
-Chưa thử được trên máy tính: HUD thật trông thế nào khi ẩn mũi tên hoặc khoảng cách, và màn hình Home còn chớp lúc nổ máy hay không.
+Chưa thử được trên máy tính: HUD thật trông thế nào khi ẩn mũi tên hoặc khoảng cách, hay khi còn xa chỗ rẽ, và màn hình Home còn chớp lúc nổ máy hay không.
 
 ## Các thư mục
 
